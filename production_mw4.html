@@ -1,0 +1,975 @@
+{% extends 'base.html' %}
+
+{% block page_title %}MW4 Production Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="p-8">
+    <!-- HEADER INDUSTRIAL -->
+    <div class="mb-10">
+        <div class="flex items-center justify-between flex-wrap gap-4">
+            <div class="flex items-center gap-4">
+                <div class="w-14 h-14 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl flex items-center justify-center shadow-lg shadow-emerald-500/25">
+                    <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-4xl font-bold gradient-text-production">MW4 Production Line</h1>
+                    <p class="text-white/50 text-sm mt-1">Real-time Monitoring • Material Balance • Production Tracking</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <div class="px-4 py-2 bg-emerald-500/20 rounded-full border border-emerald-500/30">
+                    <div class="flex items-center gap-2">
+                        <div class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
+                        <span class="text-xs font-mono text-emerald-400" id="shiftDisplay">SHIFT 1</span>
+                    </div>
+                </div>
+                <button onclick="openInputModal()" class="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold rounded-xl transition-all duration-300 group">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                    </svg>
+                    <span>Input Produksi</span>
+                </button>
+            </div>
+        </div>
+        <div class="h-px bg-gradient-to-r from-emerald-500/30 via-teal-500/30 to-transparent mt-6"></div>
+    </div>
+
+    <!-- SHIFT SELECTOR & DATE -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+        <div class="glass rounded-2xl p-5 border border-emerald-500/20">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-500/20 flex items-center justify-center">
+                    <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <p class="text-white/40 text-xs">Shift</p>
+                    <select id="shiftSelect" onchange="changeShift()" class="bg-transparent text-white font-bold text-xl focus:outline-none cursor-pointer">
+                        <option value="SHIFT1">SHIFT 1 (07:00 - 18:00)</option>
+                        <option value="SHIFT2">SHIFT 2 (18:00 - 07:00)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="glass rounded-2xl p-5 border border-emerald-500/20">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-blue-500/20 flex items-center justify-center">
+                    <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <p class="text-white/40 text-xs">Tanggal</p>
+                    <input type="date" id="dateSelect" value="{{ current_date }}" onchange="changeDate()" class="bg-transparent text-white font-bold text-xl focus:outline-none cursor-pointer">
+                </div>
+            </div>
+        </div>
+        <div class="glass rounded-2xl p-5 border border-emerald-500/20">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-purple-500/20 flex items-center justify-center">
+                    <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <p class="text-white/40 text-xs">Total Input (m³)</p>
+                    <p class="text-xl font-bold text-white" id="totalInput">0</p>
+                    <p class="text-white/30 text-[10px]">Material Masuk</p>
+                </div>
+            </div>
+        </div>
+        <div class="glass rounded-2xl p-5 border border-emerald-500/20">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-500/20 flex items-center justify-center">
+                    <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                    </svg>
+                </div>
+                <div>
+                    <p class="text-white/40 text-xs">Total Output (m³)</p>
+                    <p class="text-xl font-bold text-white" id="totalOutput">0</p>
+                    <p class="text-white/30 text-[10px]">Material Keluar</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- KPI MATERIAL BALANCE -->
+    <div class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-8">
+        <div class="glass rounded-2xl p-4 border border-white/10">
+            <p class="text-white/40 text-[10px] uppercase">Yield</p>
+            <p class="text-2xl font-bold text-emerald-400" id="kpiYield">0%</p>
+        </div>
+        <div class="glass rounded-2xl p-4 border border-white/10">
+            <p class="text-white/40 text-[10px] uppercase">Reject Recoverable</p>
+            <p class="text-2xl font-bold text-amber-400" id="kpiRecoverable">0 m³</p>
+        </div>
+        <div class="glass rounded-2xl p-4 border border-white/10">
+            <p class="text-white/40 text-[10px] uppercase">Scrap</p>
+            <p class="text-2xl font-bold text-red-400" id="kpiScrap">0 m³</p>
+        </div>
+        <div class="glass rounded-2xl p-4 border border-white/10">
+            <p class="text-white/40 text-[10px] uppercase">WIP</p>
+            <p class="text-2xl font-bold text-cyan-400" id="kpiWip">0 m³</p>
+        </div>
+        <div class="glass rounded-2xl p-4 border border-white/10">
+            <p class="text-white/40 text-[10px] uppercase">Material Balance</p>
+            <p class="text-2xl font-bold text-blue-400" id="kpiBalance">0 m³</p>
+        </div>
+    </div>
+
+    <!-- PRODUCTION CHART -->
+    <div class="glass rounded-2xl p-6 border border-white/10 mb-8">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-white font-semibold text-lg flex items-center gap-2">
+                <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                </svg>
+                Production Monitoring - <span id="chartShiftLabel" class="text-emerald-400">SHIFT 1</span>
+            </h3>
+            <button onclick="exportToExcel()" class="text-xs text-emerald-400 hover:text-emerald-300 transition flex items-center gap-1">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                Export Excel
+            </button>
+        </div>
+        <div class="relative">
+            <canvas id="productionChart" width="800" height="400" class="w-full h-auto"></canvas>
+        </div>
+        <div class="flex flex-wrap justify-center gap-6 mt-4 pt-3 border-t border-white/10">
+            <div class="flex items-center gap-2"><div class="w-4 h-4 rounded bg-emerald-500"></div><span class="text-xs text-white/60">Total Kubikasi (Input)</span></div>
+            <div class="flex items-center gap-2"><div class="w-4 h-4 rounded bg-emerald-400"></div><span class="text-xs text-white/60">Output OK (m³)</span></div>
+            <div class="flex items-center gap-2"><div class="w-4 h-4 rounded bg-red-500"></div><span class="text-xs text-white/60">Scrap (NG)</span></div>
+            <div class="flex items-center gap-2"><div class="w-4 h-4 rounded bg-amber-500"></div><span class="text-xs text-white/60">Yield (%)</span></div>
+            <div class="flex items-center gap-2"><div class="w-4 h-4 rounded bg-blue-400/60" style="border: 2px dashed #3b82f6; background: transparent;"></div><span class="text-xs text-white/60">Target (container)</span></div>
+        </div>
+    </div>
+
+    <!-- DATA TABLE -->
+    <div class="glass rounded-2xl p-6 border border-white/10">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-white font-semibold text-lg flex items-center gap-2">
+                <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 10h18M6 14h6m5 0h3M5 18h14"></path>
+                </svg>
+                Detail Produksi per Jam
+            </h3>
+            <button onclick="refreshData()" class="text-xs text-emerald-400 hover:text-emerald-300 transition flex items-center gap-1">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                Refresh
+            </button>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left">
+                <thead class="text-[10px] text-white/40 border-b border-white/10">
+                    <tr>
+                        <th class="pb-3">Jam</th>
+                        <th class="pb-3">Operator</th>
+                        <th class="pb-3">Buyer</th>
+                        <th class="pb-3">Dimensi (P×L×T)</th>
+                        <th class="pb-3">OK (pcs)</th>
+                        <th class="pb-3">NG (pcs)</th>
+                        <th class="pb-3">Total Kubikasi (m³)</th>
+                        <th class="pb-3">Output OK (m³)</th>
+                        <th class="pb-3">Scrap (m³)</th>
+                        <th class="pb-3">Yield (%)</th>
+                        <th class="pb-3">Target (container)</th>
+                        <th class="pb-3">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="productionTableBody">
+                    <tr><td colspan="12" class="text-center text-white/30 py-8">Memuat data...<\/td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL INPUT PRODUKSI (VERSI BARU) -->
+<div id="inputModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 overflow-y-auto py-8">
+    <div class="bg-surface-2 rounded-2xl p-8 w-full max-w-2xl mx-4 border border-emerald-500/30 shadow-2xl max-h-[90vh] overflow-y-auto">
+        <div class="flex justify-between items-start mb-6">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-emerald-500/20 rounded-xl flex items-center justify-center">
+                    <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4v16m8-8H4"></path>
+                    </svg>
+                </div>
+                <h3 class="text-2xl font-bold text-white">Input Produksi MW4</h3>
+            </div>
+            <button onclick="closeInputModal()" class="text-white/40 hover:text-white text-2xl">✕</button>
+        </div>
+        
+        <form id="productionForm">
+            <div class="space-y-5">
+                <!-- Jam -->
+                <div>
+                    <label class="block text-white/60 text-sm mb-2">Jam *</label>
+                    <select id="hourSelect" required class="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-emerald-500 outline-none transition-all">
+                        <option value="">Pilih Jam</option>
+                    </select>
+                </div>
+                
+                <!-- Operator & NIK -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-white/60 text-sm mb-2">Nama Operator *</label>
+                        <input type="text" id="operatorName" required class="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-emerald-500 outline-none transition-all" placeholder="Nama Operator">
+                    </div>
+                    <div>
+                        <label class="block text-white/60 text-sm mb-2">NIK *</label>
+                        <input type="text" id="operatorNik" required class="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-emerald-500 outline-none transition-all" placeholder="NIK">
+                    </div>
+                </div>
+                
+                <!-- Buyer -->
+                <div>
+                    <label class="block text-white/60 text-sm mb-2">Buyer *</label>
+                    <select id="buyerSelect" required class="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-emerald-500 outline-none transition-all">
+                        <option value="">Pilih Buyer</option>
+                        <option value="Starbright">Starbright</option>
+                        <option value="Nova">Nova</option>
+                    </select>
+                </div>
+                
+                <!-- Product Size -->
+                <div class="bg-black/20 rounded-xl p-4 border border-white/10">
+                    <p class="text-emerald-400 text-xs font-semibold mb-3 flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                        </svg>
+                        Dimensi Produk
+                    </p>
+                    <div class="grid grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-white/50 text-[10px] mb-1">Panjang (feet) *</label>
+                            <select id="lengthFeet" required class="w-full bg-black/30 border border-white/10 rounded-lg px-3 py-2 text-white focus:border-emerald-500 outline-none transition-all text-sm">
+                                <option value="">Pilih</option>
+                                <option value="14">14 feet</option>
+                                <option value="16">16 feet</option>
+                                <option value="18">18 feet</option>
+                                <option value="20">20 feet</option>
+                                <option value="22">22 feet</option>
+                                <option value="24">24 feet</option>
+                                <option value="26">26 feet</option>
+                                <option value="28">28 feet</option>
+                                <option value="30">30 feet</option>
+                                <option value="32">32 feet</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-white/50 text-[10px] mb-1">Lebar (mm)</label>
+                            <input type="text" id="widthMm" value="300" readonly class="w-full bg-black/30 border border-white/10 rounded-lg px-3 py-2 text-white/60 cursor-default">
+                            <p class="text-[8px] text-white/30 mt-1">Fix 300 mm</p>
+                        </div>
+                        <div>
+                            <label class="block text-white/50 text-[10px] mb-1">Tebal (mm) *</label>
+                            <input type="number" id="thicknessMm" step="any" required class="w-full bg-black/30 border border-white/10 rounded-lg px-3 py-2 text-white focus:border-emerald-500 outline-none transition-all text-sm" placeholder="0">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Target Container -->
+                <div>
+                    <label class="block text-white/60 text-sm mb-2">Target Container * <span class="text-white/30 text-[10px]">(1 container = 60 m³)</span></label>
+                    <input type="number" id="targetContainer" step="any" required class="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-emerald-500 outline-none transition-all" placeholder="0.00">
+                </div>
+                
+                <!-- Quantity OK & NG -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-white/60 text-sm mb-2">Quantity OK (pcs) *</label>
+                        <input type="number" id="quantityOk" step="any" required class="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-emerald-500 outline-none transition-all" placeholder="0">
+                    </div>
+                    <div>
+                        <label class="block text-white/60 text-sm mb-2">Quantity NG (pcs)</label>
+                        <input type="number" id="quantityNg" step="any" value="0" class="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-emerald-500 outline-none transition-all" placeholder="0">
+                    </div>
+                </div>
+                
+                <!-- Hasil Perhitungan Otomatis -->
+                <div class="bg-gradient-to-r from-emerald-500/10 to-cyan-500/10 rounded-xl p-4 border border-emerald-500/30">
+                    <p class="text-emerald-400 text-xs font-semibold mb-3 flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                        </svg>
+                        Hasil Perhitungan Otomatis
+                    </p>
+                    <div class="grid grid-cols-2 gap-3 text-sm">
+                        <div>
+                            <span class="text-white/50 text-[10px]">Volume per pcs</span>
+                            <p class="text-white font-semibold" id="volumePerPcs">0 m³</p>
+                        </div>
+                        <div>
+                            <span class="text-white/50 text-[10px]">Total Kubikasi OK</span>
+                            <p class="text-emerald-400 font-bold text-lg" id="totalCubicOk">0 m³</p>
+                        </div>
+                        <div>
+                            <span class="text-white/50 text-[10px]">Total Kubikasi NG</span>
+                            <p class="text-red-400 font-semibold" id="totalCubicNg">0 m³</p>
+                        </div>
+                        <div>
+                            <span class="text-white/50 text-[10px]">Total Kubikasi</span>
+                            <p class="text-cyan-400 font-bold text-lg" id="totalCubic">0 m³</p>
+                        </div>
+                        <div>
+                            <span class="text-white/50 text-[10px]">Scrap (m³)</span>
+                            <p class="text-red-400 font-semibold" id="totalScrap">0 m³</p>
+                        </div>
+                        <div>
+                            <span class="text-white/50 text-[10px]">Yield (%)</span>
+                            <p class="text-emerald-400 font-semibold" id="yieldPercent">0%</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-emerald-500/5 rounded-xl p-3 border border-white/10">
+                    <p class="text-[9px] text-white/30 text-center">💡 <strong>Rumus Kubikasi:</strong> (Panjang(ft) × 0.3048) × (Lebar(mm) ÷ 1000) × (Tebal(mm) ÷ 1000) × Quantity</p>
+                </div>
+                
+                <div class="flex gap-3 pt-3">
+                    <button type="button" onclick="closeInputModal()" class="flex-1 py-3 bg-white/10 hover:bg-white/20 rounded-xl text-white transition-all">Batal</button>
+                    <button type="submit" class="flex-1 py-3 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold rounded-xl transition-all">Simpan</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL EDIT -->
+<div id="editModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50">
+    <div class="bg-surface-2 rounded-2xl p-8 w-full max-w-md mx-4 border border-amber-500/30 shadow-2xl">
+        <div class="flex items-center gap-3 mb-6">
+            <div class="w-10 h-10 bg-amber-500/20 rounded-xl flex items-center justify-center">
+                <svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path>
+                </svg>
+            </div>
+            <h3 class="text-2xl font-bold text-white">Edit Data Produksi</h3>
+        </div>
+        <form id="editForm">
+            <input type="hidden" id="editId">
+            <div class="space-y-5">
+                <div class="grid grid-cols-2 gap-4">
+                    <div><label class="block text-white/60 text-sm mb-2">Input (m³)</label><input type="number" id="editInput" step="any" class="w-full bg-surface-3 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-amber-500 outline-none transition-all"></div>
+                    <div><label class="block text-white/60 text-sm mb-2">Output (m³)</label><input type="number" id="editOutput" step="any" class="w-full bg-surface-3 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-amber-500 outline-none transition-all"></div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div><label class="block text-white/60 text-sm mb-2">Recoverable (m³)</label><input type="number" id="editRecoverable" step="any" class="w-full bg-surface-3 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-amber-500 outline-none transition-all"></div>
+                    <div><label class="block text-white/60 text-sm mb-2">Scrap (m³)</label><input type="number" id="editScrap" step="any" class="w-full bg-surface-3 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-amber-500 outline-none transition-all"></div>
+                </div>
+                <div><label class="block text-white/60 text-sm mb-2">Target Container</label><input type="number" id="editTarget" step="any" class="w-full bg-surface-3 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-amber-500 outline-none transition-all"></div>
+                <div class="flex gap-3 pt-3">
+                    <button type="button" onclick="closeEditModal()" class="flex-1 py-3 bg-white/10 hover:bg-white/20 rounded-xl text-white transition-all">Batal</button>
+                    <button type="submit" class="flex-1 py-3 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-black font-bold rounded-xl transition-all">Update</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+.glass { background: rgba(13, 19, 33, 0.6); backdrop-filter: blur(10px); }
+.gradient-text-production { background: linear-gradient(135deg, #10b981, #14b8a6); -webkit-background-clip: text; background-clip: text; color: transparent; }
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+<script>
+// ==================== CONSTANTS ====================
+const SHIFT_HOURS = {
+    SHIFT1: ['07:00', '08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00'],
+    SHIFT2: ['18:00', '19:00', '20:00', '21:00', '22:00', '23:00', '00:00', '01:00', '02:00', '03:00', '04:00', '05:00', '06:00', '07:00']
+};
+
+// ==================== DETEKSI SHIFT OTOMATIS ====================
+function getCurrentShift() {
+    const now = new Date();
+    const currentHour = now.getHours();
+    if (currentHour >= 7 && currentHour < 18) {
+        return 'SHIFT1';
+    } else {
+        return 'SHIFT2';
+    }
+}
+
+// Konversi feet ke meter kubik (1 feet = 0.3048 meter)
+function feetToCubicMeters(feet, qty) {
+    const meter = feet * 0.3048;
+    const volumePerContainer = Math.pow(meter, 3);
+    return volumePerContainer * qty;
+}
+
+// ==================== VARIABLES ====================
+let productionChart = null;
+let currentEditId = null;
+let currentData = [];
+let currentShift = 'SHIFT1';
+
+// ==================== DOM ELEMENTS ====================
+const shiftSelect = document.getElementById('shiftSelect');
+const dateSelect = document.getElementById('dateSelect');
+const shiftDisplay = document.getElementById('shiftDisplay');
+const chartShiftLabel = document.getElementById('chartShiftLabel');
+const hourSelect = document.getElementById('hourSelect');
+
+// ==================== INITIALIZATION ====================
+function getCurrentDate() {
+    const today = new Date();
+    return today.toISOString().split('T')[0];
+}
+
+function formatDateToIndonesian(dateStr) {
+    const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    const date = new Date(dateStr);
+    return `${date.getDate()} ${months[date.getMonth()]} ${date.getFullYear()}`;
+}
+
+function getShiftHours() {
+    return currentShift === 'SHIFT1' ? SHIFT_HOURS.SHIFT1 : SHIFT_HOURS.SHIFT2;
+}
+
+// ==================== INIT HOUR SELECT ====================
+function initHourSelect() {
+    if (!hourSelect) return;
+    const hours = getShiftHours();
+    hourSelect.innerHTML = '<option value="">Pilih Jam</option>';
+    
+    hours.forEach((hour, index) => {
+        const option = document.createElement('option');
+        option.value = hour;
+        option.textContent = `${hour} - ${hours[index + 1] || (currentShift === 'SHIFT1' ? '19:00' : '08:00')} WIB`;
+        hourSelect.appendChild(option);
+    });
+}
+
+// Update tampilan shift
+function updateShiftDisplay() {
+    const displayText = currentShift === 'SHIFT1' ? 'SHIFT 1' : 'SHIFT 2';
+    if (shiftDisplay) shiftDisplay.innerText = displayText;
+    if (chartShiftLabel) chartShiftLabel.innerText = displayText;
+}
+
+// Set shift otomatis saat halaman dimuat
+function setAutoShift() {
+    const autoShift = getCurrentShift();
+    if (shiftSelect) {
+        shiftSelect.value = autoShift;
+        currentShift = autoShift;
+        updateShiftDisplay();
+        initHourSelect();
+        loadProductionData();
+    }
+}
+
+// Change shift
+function changeShift() {
+    if (!shiftSelect) return;
+    currentShift = shiftSelect.value;
+    updateShiftDisplay();
+    initHourSelect();
+    loadProductionData();
+}
+
+// Change date
+function changeDate() {
+    loadProductionData();
+}
+
+// ==================== PERHITUNGAN KUBIKASI ====================
+function calculateCubic() {
+    // Ambil nilai
+    const lengthFeet = parseFloat(document.getElementById('lengthFeet')?.value || 0);
+    const thicknessMm = parseFloat(document.getElementById('thicknessMm')?.value || 0);
+    const quantityOk = parseFloat(document.getElementById('quantityOk')?.value || 0);
+    const quantityNg = parseFloat(document.getElementById('quantityNg')?.value || 0);
+    
+    // Konversi: 1 feet = 0.3048 meter
+    const lengthMeter = lengthFeet * 0.3048;
+    const widthMeter = 300 / 1000; // 300 mm = 0.3 meter (FIX)
+    const thicknessMeter = thicknessMm / 1000;
+    
+    // Volume per pcs (meter kubik)
+    const volumePerPcs = lengthMeter * widthMeter * thicknessMeter;
+    
+    // Total kubikasi
+    const totalCubicOk = volumePerPcs * quantityOk;
+    const totalCubicNg = volumePerPcs * quantityNg;
+    const totalCubic = totalCubicOk + totalCubicNg;
+    
+    // Scrap = NG (karena NG adalah produk rusak/gagal)
+    const scrap = totalCubicNg;
+    
+    // Yield = (OK / Total) * 100%
+    const yieldPercent = totalCubic > 0 ? (totalCubicOk / totalCubic) * 100 : 0;
+    
+    // Update display
+    const volumePerPcsEl = document.getElementById('volumePerPcs');
+    const totalCubicOkEl = document.getElementById('totalCubicOk');
+    const totalCubicNgEl = document.getElementById('totalCubicNg');
+    const totalCubicEl = document.getElementById('totalCubic');
+    const totalScrapEl = document.getElementById('totalScrap');
+    const yieldPercentEl = document.getElementById('yieldPercent');
+    
+    if (volumePerPcsEl) volumePerPcsEl.innerText = volumePerPcs.toFixed(4) + ' m³';
+    if (totalCubicOkEl) totalCubicOkEl.innerText = totalCubicOk.toFixed(2) + ' m³';
+    if (totalCubicNgEl) totalCubicNgEl.innerText = totalCubicNg.toFixed(2) + ' m³';
+    if (totalCubicEl) totalCubicEl.innerText = totalCubic.toFixed(2) + ' m³';
+    if (totalScrapEl) totalScrapEl.innerText = scrap.toFixed(2) + ' m³';
+    if (yieldPercentEl) yieldPercentEl.innerText = yieldPercent.toFixed(1) + '%';
+    
+    return {
+        volumePerPcs: volumePerPcs,
+        totalCubicOk: totalCubicOk,
+        totalCubicNg: totalCubicNg,
+        totalCubic: totalCubic,
+        scrap: scrap,
+        yieldPercent: yieldPercent
+    };
+}
+
+// Event listeners untuk auto-calculate
+document.getElementById('lengthFeet')?.addEventListener('change', calculateCubic);
+document.getElementById('thicknessMm')?.addEventListener('input', calculateCubic);
+document.getElementById('quantityOk')?.addEventListener('input', calculateCubic);
+document.getElementById('quantityNg')?.addEventListener('input', calculateCubic);
+
+// Set initial values
+if (dateSelect) dateSelect.value = getCurrentDate();
+
+// Load data from API
+async function loadProductionData() {
+    if (!dateSelect || !shiftSelect) return;
+    
+    const date = dateSelect.value;
+    const shift = shiftSelect.value;
+    
+    try {
+        const response = await fetch(`/api/production/data?date=${encodeURIComponent(date)}&shift=${encodeURIComponent(shift)}`);
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        const result = await response.json();
+        
+        if (result.success) {
+            currentData = result.records || [];
+            renderTable(currentData);
+            renderChart(currentData);
+            updateKPIs(currentData);
+        } else {
+            showToast('Gagal memuat数据: ' + (result.message || 'Unknown error'), 'error');
+        }
+    } catch (error) {
+        console.error('Error loading data:', error);
+        showToast('Error koneksi: ' + error.message, 'error');
+    }
+}
+
+function renderTable(records) {
+    const tbody = document.getElementById('productionTableBody');
+    if (!tbody) return;
+    
+    const hours = getShiftHours();
+    const recordMap = new Map();
+    records.forEach(r => { recordMap.set(r.hour, r); });
+    
+    if (records.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="12" class="text-center text-white/30 py-8">Belum ada data produksi untuk shift ini</td></tr>`;
+        return;
+    }
+    
+    tbody.innerHTML = hours.map((hour, idx) => {
+        const record = recordMap.get(hour);
+        const hourRange = getHourRangeLabel(hour, idx);
+        
+        if (!record) {
+            return `
+                <tr class="border-b border-white/5 hover:bg-white/5 transition opacity-50">
+                    <td class="py-3 text-white/50 text-sm font-mono">${hourRange}</td>
+                    <td colspan="11" class="py-3 text-white/30 text-sm">Belum ada input</td>
+                </tr>
+            `;
+        }
+        
+        const dimensi = `${record.length_feet || 0}' × 300mm × ${record.thickness_mm || 0}mm`;
+        const yieldValue = record.yield_percent || 0;
+        const yieldClass = yieldValue >= 85 ? 'text-emerald-400' : yieldValue >= 70 ? 'text-amber-400' : 'text-red-400';
+        
+        return `
+            <tr class="border-b border-white/5 hover:bg-white/5 transition">
+                <td class="py-3 text-white/80 text-sm font-mono">${hourRange}</td>
+                <td class="py-3 text-white/80 text-sm">${escapeHtml(record.operator_name || '-')}</td>
+                <td class="py-3 text-white/80 text-sm">${escapeHtml(record.buyer || '-')}</td>
+                <td class="py-3 text-white/80 text-xs font-mono">${dimensi}</td>
+                <td class="py-3 text-white/80 text-sm">${(record.quantity_ok || 0).toFixed(0)}</td>
+                <td class="py-3 text-red-400 text-sm">${(record.quantity_ng || 0).toFixed(0)}</td>
+                <td class="py-3 text-white/80 text-sm">${(record.input_cubic || 0).toFixed(2)}</td>
+                <td class="py-3 text-emerald-400 text-sm">${(record.output_cubic || 0).toFixed(2)}</td>
+                <td class="py-3 text-red-400 text-sm">${(record.scrap || 0).toFixed(2)}</td>
+                <td class="py-3 ${yieldClass} font-semibold text-sm">${yieldValue.toFixed(1)}%</td>
+                <td class="py-3 text-white/80 text-sm">${(record.target_container || 0).toFixed(2)}</td>
+                <td class="py-3">
+                    <button onclick="openEditModal(${record.id})" class="text-amber-400 hover:text-amber-300 transition px-2 py-1 rounded text-xs">Edit</button>
+                    <button onclick="deleteRecord(${record.id})" class="text-red-400 hover:text-red-300 transition px-2 py-1 rounded text-xs">Hapus</button>
+                </td>
+            </tr>
+        `;
+    }).join('');
+}
+
+function getNextHour(hour) {
+    const hours = getShiftHours();
+    const idx = hours.indexOf(hour);
+    if (idx !== -1 && idx + 1 < hours.length) return hours[idx + 1];
+    return currentShift === 'SHIFT1' ? '19:00' : '08:00';
+}
+
+// Fungsi untuk mendapatkan label range jam
+function getHourRangeLabel(hour, index) {
+    const hours = getShiftHours();
+    const currentHour = hour;
+    const nextHour = hours[index + 1] || (currentShift === 'SHIFT1' ? '19:00' : '08:00');
+    return `${currentHour}-${nextHour}`;
+}
+
+function renderChart(records) {
+    const canvas = document.getElementById('productionChart');
+    if (!canvas) return;
+    
+    const ctx = canvas.getContext('2d');
+    const hours = getShiftHours();
+    // BUAT LABEL DENGAN RANGE JAM LENGKAP
+    const hourLabels = hours.map((hour, index) => {
+        const nextHour = hours[index + 1] || (currentShift === 'SHIFT1' ? '19:00' : '08:00');
+        return `${hour}-${nextHour}`;
+    });
+    
+    const recordMap = new Map();
+    records.forEach(r => { recordMap.set(r.hour, r); });
+    
+    // Data untuk chart
+    const inputData = hours.map(h => recordMap.get(h)?.input_cubic || 0);
+    const outputData = hours.map(h => recordMap.get(h)?.output_cubic || 0);
+    const scrapData = hours.map(h => recordMap.get(h)?.scrap || 0);
+    const yieldData = hours.map(h => recordMap.get(h)?.yield_percent || 0);
+    const targetData = hours.map(h => recordMap.get(h)?.target_container || 0);
+    
+    if (productionChart) productionChart.destroy();
+    
+    productionChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: hourLabels,  // SEKARANG MENJADI '07:00-08:00', '08:00-09:00', dst
+            datasets: [
+                { 
+                    label: 'Total Kubikasi (m³)', 
+                    data: inputData, 
+                    backgroundColor: 'rgba(16, 185, 129, 0.5)', 
+                    borderRadius: 6,
+                    yAxisID: 'y'
+                },
+                { 
+                    label: 'Output OK (m³)', 
+                    data: outputData, 
+                    backgroundColor: 'rgba(16, 185, 129, 0.9)', 
+                    borderRadius: 6,
+                    yAxisID: 'y'
+                },
+                { 
+                    label: 'Scrap (m³)', 
+                    data: scrapData, 
+                    backgroundColor: 'rgba(239, 68, 68, 0.8)', 
+                    borderRadius: 6,
+                    yAxisID: 'y'
+                },
+                { 
+                    label: 'Yield (%)', 
+                    data: yieldData, 
+                    type: 'line', 
+                    borderColor: '#fbbf24', 
+                    backgroundColor: 'transparent', 
+                    borderWidth: 2,
+                    pointRadius: 3,
+                    pointBackgroundColor: '#fbbf24',
+                    tension: 0.3,
+                    fill: false,
+                    yAxisID: 'y1'
+                },
+                { 
+                    label: 'Target (container)', 
+                    data: targetData, 
+                    type: 'line', 
+                    borderColor: '#3b82f6', 
+                    backgroundColor: 'transparent', 
+                    borderWidth: 2,
+                    borderDash: [5, 5],
+                    pointRadius: 3,
+                    pointBackgroundColor: '#3b82f6',
+                    tension: 0.3,
+                    fill: false,
+                    yAxisID: 'y2'
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+                legend: { 
+                    position: 'top', 
+                    labels: { color: '#fff', usePointStyle: true, boxWidth: 10 } 
+                },
+                tooltip: { 
+                    mode: 'index', 
+                    intersect: false, 
+                    backgroundColor: '#1e293b', 
+                    titleColor: '#fff', 
+                    bodyColor: '#cbd5e1' 
+                }
+            },
+            scales: {
+                y: { 
+                    title: { display: true, text: 'Volume (m³)', color: '#94a3b8' }, 
+                    grid: { color: '#1e293b' }, 
+                    ticks: { color: '#fff' } 
+                },
+                y1: { 
+                    position: 'right', 
+                    title: { display: true, text: 'Yield (%)', color: '#fbbf24' }, 
+                    grid: { drawOnChartArea: false }, 
+                    ticks: { color: '#fbbf24', min: 0, max: 100, callback: (val) => val + '%' } 
+                },
+                y2: { 
+                    position: 'right', 
+                    title: { display: true, text: 'Target (container)', color: '#3b82f6' }, 
+                    grid: { drawOnChartArea: false }, 
+                    ticks: { color: '#3b82f6' },
+                    offset: true
+                },
+                x: { 
+                    ticks: { 
+                        color: '#fff', 
+                        font: { size: 10 },
+                        maxRotation: 45,
+                        minRotation: 45
+                    }, 
+                    grid: { display: false } 
+                }
+            }
+        }
+    });
+}
+
+function updateKPIs(records) {
+    const totalInput = records.reduce((sum, r) => sum + (r.input_cubic || 0), 0);
+    const totalOutput = records.reduce((sum, r) => sum + (r.output_cubic || 0), 0);
+    const totalScrap = records.reduce((sum, r) => sum + (r.scrap || 0), 0);
+    const totalQuantityOk = records.reduce((sum, r) => sum + (r.quantity_ok || 0), 0);
+    const totalQuantityNg = records.reduce((sum, r) => sum + (r.quantity_ng || 0), 0);
+    const avgYield = records.length > 0 ? records.reduce((sum, r) => sum + (r.yield_percent || 0), 0) / records.length : 0;
+    
+    const totalInputEl = document.getElementById('totalInput');
+    const totalOutputEl = document.getElementById('totalOutput');
+    const kpiYieldEl = document.getElementById('kpiYield');
+    const kpiScrapEl = document.getElementById('kpiScrap');
+    const kpiWipEl = document.getElementById('kpiWip');
+    const kpiBalanceEl = document.getElementById('kpiBalance');
+    const kpiRecoverableEl = document.getElementById('kpiRecoverable');
+    
+    if (totalInputEl) totalInputEl.innerText = totalInput.toFixed(2);
+    if (totalOutputEl) totalOutputEl.innerText = totalOutput.toFixed(2);
+    if (kpiYieldEl) kpiYieldEl.innerText = avgYield.toFixed(1) + '%';
+    if (kpiScrapEl) kpiScrapEl.innerText = totalScrap.toFixed(2) + ' m³';
+    if (kpiRecoverableEl) kpiRecoverableEl.innerText = totalQuantityNg.toFixed(0) + ' pcs';
+    
+    const wip = totalInput - totalOutput - totalScrap;
+    if (kpiWipEl) kpiWipEl.innerText = Math.max(0, wip).toFixed(2) + ' m³';
+    
+    const balance = totalInput - (totalOutput + totalScrap);
+    if (kpiBalanceEl) kpiBalanceEl.innerText = balance.toFixed(2) + ' m³';
+}
+
+// Submit data
+document.getElementById('productionForm')?.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const hour = document.getElementById('hourSelect')?.value;
+    const operatorName = document.getElementById('operatorName')?.value.trim();
+    const operatorNik = document.getElementById('operatorNik')?.value.trim();
+    const buyer = document.getElementById('buyerSelect')?.value;
+    const lengthFeet = parseFloat(document.getElementById('lengthFeet')?.value || 0);
+    const thicknessMm = parseFloat(document.getElementById('thicknessMm')?.value || 0);
+    const targetContainer = parseFloat(document.getElementById('targetContainer')?.value || 0);
+    const quantityOk = parseFloat(document.getElementById('quantityOk')?.value || 0);
+    const quantityNg = parseFloat(document.getElementById('quantityNg')?.value || 0);
+    
+    // Hitung kubikasi
+    const cubicResult = calculateCubic();
+    
+    if (!hour || !operatorName || !operatorNik || !buyer || !lengthFeet || !thicknessMm || !targetContainer || quantityOk === 0) {
+        showToast('❌ Semua field wajib diisi! (Minimal Quantity OK > 0)', 'error');
+        return;
+    }
+    
+    const data = {
+        date: dateSelect?.value || getCurrentDate(),
+        shift: shiftSelect?.value || getCurrentShift(),
+        hour: hour,
+        operator_name: operatorName,
+        operator_nik: operatorNik,
+        buyer: buyer,
+        length_feet: lengthFeet,
+        width_mm: 300,
+        thickness_mm: thicknessMm,
+        target_container: targetContainer,
+        quantity_ok: quantityOk,
+        quantity_ng: quantityNg,
+        volume_per_pcs: cubicResult.volumePerPcs,
+        input_cubic: cubicResult.totalCubic,
+        output_cubic: cubicResult.totalCubicOk,
+        scrap: cubicResult.scrap,
+        yield_percent: cubicResult.yieldPercent
+    };
+    
+    console.log('Sending data:', data);
+    
+    const submitBtn = this.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '⏳ Menyimpan...';
+    
+    try {
+        const response = await fetch('/api/production/create', { 
+            method: 'POST', 
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, 
+            body: JSON.stringify(data) 
+        });
+        const result = await response.json();
+        if (result.success) {
+            showToast('✅ Data berhasil disimpan!', 'success');
+            closeInputModal();
+            loadProductionData();
+        } else {
+            showToast('❌ Gagal: ' + result.message, 'error');
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        showToast('❌ Error: ' + error.message, 'error');
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalText;
+    }
+});
+
+function openEditModal(recordId) {
+    const record = currentData.find(r => r.id === recordId);
+    if (!record) return;
+    currentEditId = recordId;
+    document.getElementById('editInput').value = record.input_cubic;
+    document.getElementById('editOutput').value = record.output_cubic;
+    document.getElementById('editRecoverable').value = record.recoverable;
+    document.getElementById('editScrap').value = record.scrap;
+    document.getElementById('editTarget').value = record.target_container;
+    document.getElementById('editModal').classList.remove('hidden');
+}
+
+function closeEditModal() { document.getElementById('editModal').classList.add('hidden'); }
+
+document.getElementById('editForm')?.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const data = {
+        input_cubic: parseFloat(document.getElementById('editInput').value),
+        output_cubic: parseFloat(document.getElementById('editOutput').value),
+        recoverable: parseFloat(document.getElementById('editRecoverable').value),
+        scrap: parseFloat(document.getElementById('editScrap').value),
+        target_container: parseFloat(document.getElementById('editTarget').value)
+    };
+    try {
+        const response = await fetch(`/api/production/update/${currentEditId}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+        const result = await response.json();
+        if (result.success) {
+            showToast('✅ Data berhasil diupdate!', 'success');
+            closeEditModal();
+            loadProductionData();
+        } else {
+            showToast('❌ Gagal: ' + result.message, 'error');
+        }
+    } catch (error) {
+        showToast('❌ Error: ' + error.message, 'error');
+    }
+});
+
+async function deleteRecord(id) {
+    if (!confirm('⚠️ Yakin ingin menghapus data ini?')) return;
+    try {
+        const response = await fetch(`/api/production/delete/${id}`, { method: 'DELETE' });
+        const result = await response.json();
+        if (result.success) {
+            showToast('✅ Data berhasil dihapus!', 'success');
+            loadProductionData();
+        } else {
+            showToast('❌ Gagal: ' + result.message, 'error');
+        }
+    } catch (error) {
+        showToast('❌ Error: ' + error.message, 'error');
+    }
+}
+
+function exportToExcel() {
+    if (!currentData || currentData.length === 0) {
+        showToast('Tidak ada data untuk diexport', 'error');
+        return;
+    }
+    const shift = shiftSelect?.value || 'SHIFT1';
+    const date = dateSelect?.value || getCurrentDate();
+    const formattedDate = formatDateToIndonesian(date);
+    
+    const excelData = currentData.map(record => ({
+        'Jam': record.hour,
+        'Operator': record.operator_name,
+        'Buyer': record.buyer,
+        'Panjang (feet)': record.length_feet,
+        'Lebar (mm)': record.width_mm,
+        'Tebal (mm)': record.thickness_mm,
+        'Qty OK (pcs)': record.quantity_ok,
+        'Qty NG (pcs)': record.quantity_ng,
+        'Total Kubikasi (m³)': record.input_cubic?.toFixed(2),
+        'Output OK (m³)': record.output_cubic?.toFixed(2),
+        'Scrap (m³)': record.scrap?.toFixed(2),
+        'Yield (%)': record.yield_percent?.toFixed(1),
+        'Target (container)': record.target_container?.toFixed(2)
+    }));
+    
+    const worksheet = XLSX.utils.json_to_sheet(excelData);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, `MW4_${shift}_${date}`);
+    XLSX.writeFile(workbook, `MW4_Production_${shift}_${formattedDate}.xlsx`);
+    showToast('✅ Export Excel berhasil!', 'success');
+}
+
+function openInputModal() { 
+    document.getElementById('inputModal')?.classList.remove('hidden'); 
+    document.getElementById('productionForm')?.reset(); 
+    if(document.getElementById('cubicResult')) document.getElementById('cubicResult').value = '0 m³'; 
+    initHourSelect(); 
+}
+function closeInputModal() { document.getElementById('inputModal')?.classList.add('hidden'); }
+function refreshData() { loadProductionData(); }
+
+function showToast(message, type) {
+    const toast = document.createElement('div');
+    toast.className = `fixed top-20 right-6 z-50 text-sm px-4 py-3 rounded-lg backdrop-blur shadow-lg ${type === 'success' ? 'bg-emerald-500/20 border border-emerald-500/50 text-emerald-400' : 'bg-red-500/20 border border-red-500/50 text-red-400'}`;
+    toast.innerHTML = message;
+    document.body.appendChild(toast);
+    setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 3000);
+}
+
+function escapeHtml(text) { if (!text) return ''; const div = document.createElement('div'); div.textContent = text; return div.innerHTML; }
+
+// ==================== AUTO SET SHIFT & INITIAL LOAD ====================
+setAutoShift();
+</script>
+
+{% endblock %}

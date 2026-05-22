@@ -1,0 +1,332 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Maintenance Center{% endblock %}
+
+{% block content %}
+
+<div class="p-8">
+    <!-- HEADER INDUSTRIAL NEON -->
+    <div class="mb-10">
+        <div class="flex items-center justify-between flex-wrap gap-4">
+            <div class="flex items-center gap-4">
+                <div class="w-14 h-14 bg-gradient-to-br from-emerald-500 to-cyan-500 rounded-2xl flex items-center justify-center shadow-lg shadow-emerald-500/25">
+                    <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-4xl font-bold gradient-text">Maintenance Center</h1>
+                    <p class="text-white/50 text-sm mt-1">Real-time monitoring & maintenance requests</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <div class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
+                <span class="text-xs text-white/40">LIVE MONITORING</span>
+            </div>
+        </div>
+        <div class="h-px bg-gradient-to-r from-emerald-500/30 via-cyan-500/30 to-transparent mt-6"></div>
+    </div>
+    
+    <!-- GRID CARDS - MODERN INDUSTRIAL (LAMPU ANDON DI KANAN BAWAH, PANAH DIHAPUS) -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        
+        <!-- CARD 1: PREPARATION LINE -->
+        <a href="/division_maintenance_Prep" 
+           class="group relative overflow-hidden bg-gradient-to-br from-surface-2 to-surface-1 rounded-2xl border transition-all duration-300 hover:scale-105 cursor-pointer
+                  {% if prep_status == 'red' %}border-red-500/60 shadow-lg shadow-red-500/20
+                  {% elif prep_status == 'yellow' %}border-yellow-500/60 shadow-lg shadow-yellow-500/20
+                  {% else %}border-white/10 hover:border-emerald-500/50{% endif %}">
+            
+            <!-- Background Industrial Grid -->
+            <div class="absolute inset-0 opacity-5 bg-[linear-gradient(45deg,#10b981_1px,transparent_1px),linear-gradient(-45deg,#10b981_1px,transparent_1px)] bg-[size:20px_20px]"></div>
+            
+            <!-- Glow Effect on Hover -->
+            <div class="absolute inset-0 bg-gradient-to-br from-emerald-500/0 to-cyan-500/0 group-hover:from-emerald-500/10 group-hover:to-cyan-500/10 transition-all duration-500"></div>
+            
+            <div class="relative p-6">
+                <!-- Title -->
+                <div class="mb-4">
+                    <h3 class="text-2xl font-bold text-white group-hover:text-emerald-400 transition-colors duration-300">Preparation Line</h3>
+                    <p class="text-white/40 text-sm mt-1">Pre-Processing Area</p>
+                </div>
+                
+                <!-- LAMPU ANDON (LED INDICATOR) DI SAMPING LINE-01 -->
+                <div class="mt-4">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <div class="w-3 h-3 rounded-full 
+                                {% if prep_status == 'red' %}bg-red-500 shadow-[0_0_12px_#ef4444] animate-pulse
+                                {% elif prep_status == 'yellow' %}bg-yellow-500 shadow-[0_0_12px_#eab308] animate-pulse
+                                {% else %}bg-emerald-500 shadow-[0_0_12px_#10b981]{% endif %}">
+                            </div>
+                            <span class="text-xs font-mono text-white/40">LINE-01</span>
+                        </div>
+                        <span class="text-xs font-semibold 
+                            {% if prep_status == 'red' %}text-red-400
+                             {% elif prep_status == 'yellow' %}text-yellow-400
+                             {% else %}text-emerald-400{% endif %}">
+                            {{ prep_status|upper }}
+                        </span>
+                    </div>
+                </div>
+                
+                <!-- LAMPU ANDON DI KANAN BAWAH (Menggantikan posisi panah) -->
+                <div class="mt-5 flex justify-end">
+                    <div class="w-8 h-8 rounded-full 
+                        {% if prep_status == 'red' %}bg-red-500 shadow-[0_0_12px_#ef4444] animate-pulse
+                        {% elif prep_status == 'yellow' %}bg-yellow-500 shadow-[0_0_12px_#eab308] animate-pulse
+                        {% else %}bg-emerald-500 shadow-[0_0_12px_#10b981]{% endif %}">
+                    </div>
+                </div>
+            </div>
+        </a>
+
+        <!-- CARD 2: RF LINE -->
+        <a href="/division_maintenance_RF" 
+           class="group relative overflow-hidden bg-gradient-to-br from-surface-2 to-surface-1 rounded-2xl border transition-all duration-300 hover:scale-105 cursor-pointer
+                  {% if rf_status == 'red' %}border-red-500/60 shadow-lg shadow-red-500/20
+                  {% elif rf_status == 'yellow' %}border-yellow-500/60 shadow-lg shadow-yellow-500/20
+                  {% else %}border-white/10 hover:border-emerald-500/50{% endif %}">
+            
+            <div class="absolute inset-0 opacity-5 bg-[linear-gradient(45deg,#10b981_1px,transparent_1px),linear-gradient(-45deg,#10b981_1px,transparent_1px)] bg-[size:20px_20px]"></div>
+            <div class="absolute inset-0 bg-gradient-to-br from-emerald-500/0 to-cyan-500/0 group-hover:from-emerald-500/10 group-hover:to-cyan-500/10 transition-all duration-500"></div>
+            
+            <div class="relative p-6">
+                <div class="mb-4">
+                    <h3 class="text-2xl font-bold text-white group-hover:text-emerald-400 transition-colors duration-300">RF Line</h3>
+                    <p class="text-white/40 text-sm mt-1">Radio Frequency • Finger Joint</p>
+                </div>
+                
+                <div class="mt-4">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <div class="w-3 h-3 rounded-full 
+                                {% if rf_status == 'red' %}bg-red-500 shadow-[0_0_12px_#ef4444] animate-pulse
+                                {% elif rf_status == 'yellow' %}bg-yellow-500 shadow-[0_0_12px_#eab308] animate-pulse
+                                {% else %}bg-emerald-500 shadow-[0_0_12px_#10b981]{% endif %}">
+                            </div>
+                            <span class="text-xs font-mono text-white/40">LINE-02</span>
+                        </div>
+                        <span class="text-xs font-semibold 
+                            {% if rf_status == 'red' %}text-red-400
+                             {% elif rf_status == 'yellow' %}text-yellow-400
+                             {% else %}text-emerald-400{% endif %}">
+                            {{ rf_status|upper }}
+                        </span>
+                    </div>
+                </div>
+                
+                <!-- LAMPU ANDON DI KANAN BAWAH -->
+                <div class="mt-5 flex justify-end">
+                    <div class="w-8 h-8 rounded-full 
+                        {% if rf_status == 'red' %}bg-red-500 shadow-[0_0_12px_#ef4444] animate-pulse
+                        {% elif rf_status == 'yellow' %}bg-yellow-500 shadow-[0_0_12px_#eab308] animate-pulse
+                        {% else %}bg-emerald-500 shadow-[0_0_12px_#10b981]{% endif %}">
+                    </div>
+                </div>
+            </div>
+        </a>
+
+        <!-- CARD 3: FINISHING LINE -->
+        <a href="/division_maintenance_Finish" 
+           class="group relative overflow-hidden bg-gradient-to-br from-surface-2 to-surface-1 rounded-2xl border transition-all duration-300 hover:scale-105 cursor-pointer
+                  {% if finish_status == 'red' %}border-red-500/60 shadow-lg shadow-red-500/20
+                  {% elif finish_status == 'yellow' %}border-yellow-500/60 shadow-lg shadow-yellow-500/20
+                  {% else %}border-white/10 hover:border-emerald-500/50{% endif %}">
+            
+            <div class="absolute inset-0 opacity-5 bg-[linear-gradient(45deg,#10b981_1px,transparent_1px),linear-gradient(-45deg,#10b981_1px,transparent_1px)] bg-[size:20px_20px]"></div>
+            <div class="absolute inset-0 bg-gradient-to-br from-emerald-500/0 to-cyan-500/0 group-hover:from-emerald-500/10 group-hover:to-cyan-500/10 transition-all duration-500"></div>
+            
+            <div class="relative p-6">
+                <div class="mb-4">
+                    <h3 class="text-2xl font-bold text-white group-hover:text-emerald-400 transition-colors duration-300">Finishing Line</h3>
+                    <p class="text-white/40 text-sm mt-1">Final Assembly • Quality Check</p>
+                </div>
+                
+                <div class="mt-4">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <div class="w-3 h-3 rounded-full 
+                                {% if finish_status == 'red' %}bg-red-500 shadow-[0_0_12px_#ef4444] animate-pulse
+                                {% elif finish_status == 'yellow' %}bg-yellow-500 shadow-[0_0_12px_#eab308] animate-pulse
+                                {% else %}bg-emerald-500 shadow-[0_0_12px_#10b981]{% endif %}">
+                            </div>
+                            <span class="text-xs font-mono text-white/40">LINE-03</span>
+                        </div>
+                        <span class="text-xs font-semibold 
+                            {% if finish_status == 'red' %}text-red-400
+                             {% elif finish_status == 'yellow' %}text-yellow-400
+                             {% else %}text-emerald-400{% endif %}">
+                            {{ finish_status|upper }}
+                        </span>
+                    </div>
+                </div>
+                
+                <!-- LAMPU ANDON DI KANAN BAWAH -->
+                <div class="mt-5 flex justify-end">
+                    <div class="w-8 h-8 rounded-full 
+                        {% if finish_status == 'red' %}bg-red-500 shadow-[0_0_12px_#ef4444] animate-pulse
+                        {% elif finish_status == 'yellow' %}bg-yellow-500 shadow-[0_0_12px_#eab308] animate-pulse
+                        {% else %}bg-emerald-500 shadow-[0_0_12px_#10b981]{% endif %}">
+                    </div>
+                </div>
+            </div>
+        </a>
+
+        <!-- CARD 4: SUPPORT PRODUCTION -->
+        <a href="/division_maintenance_Support" 
+           class="group relative overflow-hidden bg-gradient-to-br from-surface-2 to-surface-1 rounded-2xl border transition-all duration-300 hover:scale-105 cursor-pointer
+                  {% if support_status == 'red' %}border-red-500/60 shadow-lg shadow-red-500/20
+                  {% elif support_status == 'yellow' %}border-yellow-500/60 shadow-lg shadow-yellow-500/20
+                  {% else %}border-white/10 hover:border-emerald-500/50{% endif %}">
+            
+            <div class="absolute inset-0 opacity-5 bg-[linear-gradient(45deg,#10b981_1px,transparent_1px),linear-gradient(-45deg,#10b981_1px,transparent_1px)] bg-[size:20px_20px]"></div>
+            <div class="absolute inset-0 bg-gradient-to-br from-emerald-500/0 to-cyan-500/0 group-hover:from-emerald-500/10 group-hover:to-cyan-500/10 transition-all duration-500"></div>
+            
+            <div class="relative p-6">
+                <div class="mb-4">
+                    <h3 class="text-2xl font-bold text-white group-hover:text-emerald-400 transition-colors duration-300">Production Recovery</h3>
+                    <p class="text-white/40 text-sm mt-1">Production Recovery</p>
+                </div>
+                
+                <div class="mt-4">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <div class="w-3 h-3 rounded-full 
+                                {% if support_status == 'red' %}bg-red-500 shadow-[0_0_12px_#ef4444] animate-pulse
+                                {% elif support_status == 'yellow' %}bg-yellow-500 shadow-[0_0_12px_#eab308] animate-pulse
+                                {% else %}bg-emerald-500 shadow-[0_0_12px_#10b981]{% endif %}">
+                            </div>
+                            <span class="text-xs font-mono text-white/40">LINE-04</span>
+                        </div>
+                        <span class="text-xs font-semibold 
+                            {% if support_status == 'red' %}text-red-400
+                             {% elif support_status == 'yellow' %}text-yellow-400
+                             {% else %}text-emerald-400{% endif %}">
+                            {{ support_status|upper }}
+                        </span>
+                    </div>
+                </div>
+                
+                <!-- LAMPU ANDON DI KANAN BAWAH -->
+                <div class="mt-5 flex justify-end">
+                    <div class="w-8 h-8 rounded-full 
+                        {% if support_status == 'red' %}bg-red-500 shadow-[0_0_12px_#ef4444] animate-pulse
+                        {% elif support_status == 'yellow' %}bg-yellow-500 shadow-[0_0_12px_#eab308] animate-pulse
+                        {% else %}bg-emerald-500 shadow-[0_0_12px_#10b981]{% endif %}">
+                    </div>
+                </div>
+            </div>
+        </a>
+
+        <!-- CARD 5: PREVENTIVE MAINTENANCE -->
+        <a href="/division_maintenance_preventive" 
+        class="group relative overflow-hidden bg-gradient-to-br from-surface-2 to-surface-1 rounded-2xl border transition-all duration-300 hover:scale-105 cursor-pointer
+                {% if preventive_overdue > 0 %}border-red-500/60 shadow-lg shadow-red-500/20
+                {% elif preventive_today > 0 %}border-yellow-500/60 shadow-lg shadow-yellow-500/20
+                {% else %}border-white/10 hover:border-emerald-500/50{% endif %}">
+            
+            <div class="absolute inset-0 opacity-5 bg-[linear-gradient(45deg,#10b981_1px,transparent_1px),linear-gradient(-45deg,#10b981_1px,transparent_1px)] bg-[size:20px_20px]"></div>
+            <div class="absolute inset-0 bg-gradient-to-br from-emerald-500/0 to-cyan-500/0 group-hover:from-emerald-500/10 group-hover:to-cyan-500/10 transition-all duration-500"></div>
+            
+            <div class="relative p-6">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="text-6xl group-hover:scale-110 transition-transform duration-300">📅</div>
+                    <div class="flex flex-col items-end gap-2">
+                        <div class="w-3 h-3 rounded-full 
+                            {% if preventive_overdue > 0 %}bg-red-500 shadow-[0_0_12px_#ef4444] animate-pulse
+                            {% elif preventive_today > 0 %}bg-yellow-500 shadow-[0_0_12px_#eab308] animate-pulse
+                            {% else %}bg-emerald-500 shadow-[0_0_12px_#10b981]{% endif %}">
+                        </div>
+                        <span class="text-[10px] font-mono text-white/30">PREVENTIVE</span>
+                    </div>
+                </div>
+                
+                <h3 class="text-2xl font-bold text-white mb-1">Preventive Maintenance</h3>
+                <p class="text-white/40 text-sm">Scheduled Tasks</p>
+                
+                <!-- Stats Ringkasan -->
+                <div class="mt-4 grid grid-cols-3 gap-2">
+                    <div class="text-center">
+                        <div class="text-red-400 font-bold text-xl">{{ preventive_overdue|default(0) }}</div>
+                        <div class="text-[9px] text-white/30">Overdue</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-yellow-400 font-bold text-xl">{{ preventive_today|default(0) }}</div>
+                        <div class="text-[9px] text-white/30">Today</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-emerald-400 font-bold text-xl">{{ preventive_upcoming|default(0) }}</div>
+                        <div class="text-[9px] text-white/30">Upcoming</div>
+                    </div>
+                </div>
+                
+                <!-- Progress Bar -->
+                <div class="mt-3">
+                    <div class="flex justify-between text-[9px] text-white/30 mb-1">
+                        <span>Completion Rate</span>
+                        <span>{{ preventive_completion|default(0) }}%</span>
+                    </div>
+                    <div class="w-full bg-white/10 rounded-full h-1.5">
+                        <div class="bg-gradient-to-r from-emerald-500 to-cyan-500 h-1.5 rounded-full" style="width: {{ preventive_completion|default(0) }}%"></div>
+                    </div>
+                </div>
+                
+                <div class="mt-4 flex justify-end">
+                    <div class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center group-hover:bg-emerald-500/20 transition-all">
+                        <span class="text-emerald-400 group-hover:translate-x-1 transition-transform">→</span>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <!-- INFORMASI PANEL (KETERANGAN LAMPU ANDON) -->
+    <div class="mt-8 p-4 bg-gradient-to-r from-emerald-500/5 to-cyan-500/5 rounded-xl border border-white/5">
+        <div class="flex items-center justify-between flex-wrap gap-3">
+            <div class="flex items-center gap-4">
+                <div class="flex items-center gap-2">
+                    <div class="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_8px_#10b981]"></div>
+                    <span class="text-xs text-white/60">Normal Operation</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <div class="w-2.5 h-2.5 rounded-full bg-yellow-500 shadow-[0_0_8px_#eab308] animate-pulse"></div>
+                    <span class="text-xs text-white/60">Attention Required</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <div class="w-2.5 h-2.5 rounded-full bg-red-500 shadow-[0_0_8px_#ef4444] animate-pulse"></div>
+                    <span class="text-xs text-white/60">Critical / Andon Active</span>
+                </div>
+            </div>
+            <div class="text-[10px] text-white/30 font-mono">
+                <span id="liveTimestamp"></span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.gradient-text {
+    background: linear-gradient(135deg, #10b981, #06b6d4);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+</style>
+
+<script>
+// Update timestamp real-time
+function updateTimestamp() {
+    const now = new Date();
+    const timeString = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    const timestampSpan = document.getElementById('liveTimestamp');
+    if (timestampSpan) {
+        timestampSpan.innerText = 'Last updated: ' + timeString;
+    }
+}
+setInterval(updateTimestamp, 1000);
+updateTimestamp();
+</script>
+
+{% endblock %}

@@ -1,0 +1,307 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Preventive Maintenance Report{% endblock %}
+
+{% block content %}
+
+<div class="p-8">
+    <!-- HEADER -->
+    <div class="mb-10">
+        <div class="flex items-center justify-between flex-wrap gap-4">
+            <div class="flex items-center gap-4">
+                <div class="w-14 h-14 bg-gradient-to-br from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center shadow-lg shadow-purple-500/25">
+                    <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-4xl font-bold gradient-text-report">Preventive Report</h1>
+                    <p class="text-white/50 text-sm mt-1">History • Completion Records • Documentation</p>
+                </div>
+            </div>
+            <div class="flex gap-3">
+                <button onclick="exportToExcel()" class="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold rounded-xl transition-all duration-300">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                    </svg>
+                    <span>Export Excel</span>
+                </button>
+                <a href="/division_maintenance_preventive" class="flex items-center gap-2 px-5 py-2.5 glass rounded-xl border border-white/10 hover:border-emerald-500/50 transition-all duration-300 group">
+                    <span class="text-emerald-400 group-hover:-translate-x-1 transition-transform">←</span>
+                    <span class="text-sm text-white/80">Back to Calendar</span>
+                </a>
+            </div>
+        </div>
+        <div class="h-px bg-gradient-to-r from-purple-500/30 via-pink-500/30 to-transparent mt-6"></div>
+    </div>
+
+    <!-- FILTER SECTION -->
+    <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
+        <div class="flex items-center gap-3">
+            <span class="text-xl">📊</span>
+            <h2 class="text-2xl font-bold text-white">Completion History</h2>
+        </div>
+        <div class="flex flex-wrap gap-3">
+            <input type="date" id="startDate" class="px-4 py-2.5 bg-black/20 border border-white/10 rounded-xl text-white text-sm focus:border-purple-500 outline-none transition-all">
+            <span class="text-white/40">to</span>
+            <input type="date" id="endDate" class="px-4 py-2.5 bg-black/20 border border-white/10 rounded-xl text-white text-sm focus:border-purple-500 outline-none transition-all">
+            <select id="lineFilter" class="px-4 py-2.5 bg-black/20 border border-white/10 rounded-xl text-white text-sm focus:border-purple-500 outline-none transition-all">
+                <option value="all">All Lines</option>
+                <option value="Preparation">Preparation Line</option>
+                <option value="RF">RF Line</option>
+                <option value="Finish">Finish Line</option>
+                <option value="Support">Support Production</option>
+            </select>
+            <button onclick="applyFilters()" class="px-4 py-2.5 bg-purple-500/20 hover:bg-purple-500/30 text-purple-400 rounded-xl transition-all">Filter</button>
+        </div>
+    </div>
+
+    <!-- SUMMARY STATS -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+        <div class="glass rounded-2xl p-5 border border-white/10">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-500/20 flex items-center justify-center">
+                    <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                </div>
+                <div>
+                    <p class="text-white/40 text-xs">Total Completed</p>
+                    <p class="text-3xl font-bold text-emerald-400" id="totalCompleted">0</p>
+                </div>
+            </div>
+        </div>
+        <div class="glass rounded-2xl p-5 border border-white/10">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-blue-500/20 flex items-center justify-center">
+                    <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1"></path></svg>
+                </div>
+                <div>
+                    <p class="text-white/40 text-xs">Machines Maintained</p>
+                    <p class="text-3xl font-bold text-blue-400" id="totalMachines">0</p>
+                </div>
+            </div>
+        </div>
+        <div class="glass rounded-2xl p-5 border border-white/10">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-cyan-500/20 flex items-center justify-center">
+                    <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                </div>
+                <div>
+                    <p class="text-white/40 text-xs">Avg Duration (min)</p>
+                    <p class="text-3xl font-bold text-cyan-400" id="avgDuration">0</p>
+                </div>
+            </div>
+        </div>
+        <div class="glass rounded-2xl p-5 border border-white/10">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-purple-500/20 flex items-center justify-center">
+                    <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                </div>
+                <div>
+                    <p class="text-white/40 text-xs">With Evidence</p>
+                    <p class="text-3xl font-bold text-purple-400" id="withEvidence">0</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DATA TABLE -->
+    <div class="glass rounded-2xl p-6 border border-white/10">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left">
+                <thead class="text-[10px] text-white/40 border-b border-white/10">
+                    <tr>
+                        <th class="pb-3">No</th>
+                        <th class="pb-3">Date & Time</th>
+                        <th class="pb-3">Machine</th>
+                        <th class="pb-3">Task Name</th>
+                        <th class="pb-3">Maintenance</th>
+                        <th class="pb-3">Duration</th>
+                        <th class="pb-3">Notes</th>
+                        <th class="pb-3">Evidence</th>
+                    </tr>
+                </thead>
+                <tbody id="reportTableBody">
+                    <tr><td colspan="8" class="text-center text-white/30 py-8">Loading data...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL VIEW EVIDENCE -->
+<div id="evidenceModal" class="hidden fixed inset-0 bg-black/90 backdrop-blur-sm flex items-center justify-center z-50">
+    <div class="relative max-w-4xl mx-4">
+        <button onclick="closeEvidenceModal()" class="absolute -top-12 right-0 text-white/60 hover:text-white text-2xl">✕</button>
+        <div id="evidenceContent" class="max-w-full max-h-[85vh] rounded-2xl shadow-2xl"></div>
+    </div>
+</div>
+
+<style>
+.glass { background: rgba(13, 19, 33, 0.6); backdrop-filter: blur(10px); }
+.gradient-text-report { background: linear-gradient(135deg, #a855f7, #ec4899); -webkit-background-clip: text; background-clip: text; color: transparent; }
+</style>
+
+<script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+<script>
+let allRecords = [];
+
+async function loadReport() {
+    try {
+        const response = await fetch('/api/preventive/report');
+        const data = await response.json();
+        if (data.success) {
+            allRecords = data.records;
+            applyFilters();
+            updateStats();
+        }
+    } catch (error) {
+        console.error('Error loading report:', error);
+    }
+}
+
+function updateStats() {
+    const total = allRecords.length;
+    const machines = [...new Set(allRecords.map(r => r.machine_code))].length;
+    const avgDuration = total > 0 ? (allRecords.reduce((sum, r) => sum + (r.estimated_duration || 0), 0) / total).toFixed(0) : 0;
+    const withEvidence = allRecords.filter(r => r.completion_photo).length;
+    
+    document.getElementById('totalCompleted').innerText = total;
+    document.getElementById('totalMachines').innerText = machines;
+    document.getElementById('avgDuration').innerText = avgDuration;
+    document.getElementById('withEvidence').innerText = withEvidence;
+}
+
+function applyFilters() {
+    const startDate = document.getElementById('startDate').value;
+    const endDate = document.getElementById('endDate').value;
+    const lineFilter = document.getElementById('lineFilter').value;
+    
+    let filtered = [...allRecords];
+    
+    if (startDate) {
+        filtered = filtered.filter(r => r.completed_at && r.completed_at.split('T')[0] >= startDate);
+    }
+    if (endDate) {
+        filtered = filtered.filter(r => r.completed_at && r.completed_at.split('T')[0] <= endDate);
+    }
+    if (lineFilter !== 'all') {
+        filtered = filtered.filter(r => r.machine_line === lineFilter);
+    }
+    
+    renderTable(filtered);
+}
+
+function renderTable(records) {
+    const tbody = document.getElementById('reportTableBody');
+    if (!records || records.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="text-center text-white/30 py-8">No completed tasks found</td></tr>';
+        return;
+    }
+    
+    tbody.innerHTML = records.map((record, index) => {
+        const completedAt = record.completed_at ? record.completed_at.replace('T', ' ').slice(0, 16) : '-';
+        const hasEvidence = record.completion_photo ? true : false;
+        
+        return `
+            <tr class="border-b border-white/5 hover:bg-white/5 transition">
+                <td class="py-3 text-white/60 text-sm">${index + 1}</td>
+                <td class="py-3 text-white/80 text-sm font-mono">${completedAt}</td>
+                <td class="py-3 text-white/80 text-sm">${record.machine_code}</td>
+                <td class="py-3 text-white/80 text-sm">${escapeHtml(record.task_name)}</td>
+                <td class="py-3 text-white/80 text-sm">${record.completed_by || '-'}<br><span class="text-[10px] text-white/40">${record.completed_nik || ''}</span></td>
+                <td class="py-3 text-white/80 text-sm">${record.estimated_duration || '-'} min</td>
+                <td class="py-3 text-white/50 text-sm max-w-[200px] truncate">${record.completion_notes ? escapeHtml(record.completion_notes.substring(0, 50)) : '-'}</td>
+                <td class="py-3">
+                    ${hasEvidence ? `<button onclick="showEvidence('${record.completion_photo}')" class="text-cyan-400 hover:text-cyan-300 transition px-2 py-1 rounded text-xs border border-cyan-500/30">📷 View</button>` : '<span class="text-white/30 text-xs">No evidence</span>'}
+                </td>
+            </tr>
+        `;
+    }).join('');
+}
+
+function showEvidence(filename) {
+    const ext = filename.split('.').pop().toLowerCase();
+    const content = document.getElementById('evidenceContent');
+    
+    if (['jpg', 'jpeg', 'png', 'gif', 'webp'].includes(ext)) {
+        content.innerHTML = `<img src="/uploads/${filename}" class="max-w-full max-h-[85vh] rounded-2xl">`;
+    } else if (ext === 'mp4') {
+        content.innerHTML = `<video src="/uploads/${filename}" controls class="max-w-full max-h-[85vh] rounded-2xl"></video>`;
+    } else {
+        content.innerHTML = `<div class="bg-surface-2 p-8 rounded-2xl text-center"><p class="text-white/70">File tidak dapat ditampilkan</p><a href="/uploads/${filename}" target="_blank" class="text-cyan-400 mt-2 inline-block">Download File</a></div>`;
+    }
+    
+    document.getElementById('evidenceModal').classList.remove('hidden');
+}
+
+function closeEvidenceModal() {
+    document.getElementById('evidenceModal').classList.add('hidden');
+    document.getElementById('evidenceContent').innerHTML = '';
+}
+
+function exportToExcel() {
+    if (allRecords.length === 0) {
+        alert('Tidak ada data untuk diexport');
+        return;
+    }
+    
+    const startDate = document.getElementById('startDate').value;
+    const endDate = document.getElementById('endDate').value;
+    const lineFilter = document.getElementById('lineFilter').value;
+    
+    let filtered = [...allRecords];
+    if (startDate) filtered = filtered.filter(r => r.completed_at && r.completed_at.split('T')[0] >= startDate);
+    if (endDate) filtered = filtered.filter(r => r.completed_at && r.completed_at.split('T')[0] <= endDate);
+    if (lineFilter !== 'all') filtered = filtered.filter(r => r.machine_line === lineFilter);
+    
+    const excelData = filtered.map((record, index) => ({
+        'No': index + 1,
+        'Tanggal & Waktu': record.completed_at ? record.completed_at.replace('T', ' ').slice(0, 16) : '-',
+        'Kode Mesin': record.machine_code,
+        'Line': record.machine_line,
+        'Nama Tugas': record.task_name,
+        'Kategori': record.category,
+        'Interval': record.interval_type,
+        'Durasi (menit)': record.estimated_duration || '-',
+        'Dikerjakan Oleh': record.completed_by,
+        'NIK': record.completed_nik,
+        'Catatan': record.completion_notes,
+        'Ada Bukti': record.completion_photo ? 'Ya' : 'Tidak'
+    }));
+    
+    const worksheet = XLSX.utils.json_to_sheet(excelData);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Preventive_Report');
+    
+    // Set column widths
+    worksheet['!cols'] = [
+        {wch:5}, {wch:18}, {wch:12}, {wch:15}, {wch:30}, {wch:12}, {wch:10}, {wch:12}, {wch:20}, {wch:12}, {wch:40}, {wch:10}
+    ];
+    
+    const fileName = `Preventive_Report_${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}.xlsx`;
+    XLSX.writeFile(workbook, fileName);
+    showToast('✅ Export Excel berhasil!', 'success');
+}
+
+function showToast(message, type) {
+    const toast = document.createElement('div');
+    toast.className = `fixed bottom-4 right-4 z-50 text-sm px-4 py-3 rounded-lg backdrop-blur shadow-lg ${type === 'success' ? 'bg-emerald-500/20 border border-emerald-500/50 text-emerald-400' : 'bg-red-500/20 border border-red-500/50 text-red-400'}`;
+    toast.innerHTML = message;
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 3000);
+}
+
+function escapeHtml(text) { if (!text) return ''; const div = document.createElement('div'); div.textContent = text; return div.innerHTML; }
+
+// Set default date range (last 30 days)
+const today = new Date();
+const thirtyDaysAgo = new Date();
+thirtyDaysAgo.setDate(today.getDate() - 30);
+document.getElementById('startDate').value = thirtyDaysAgo.toISOString().split('T')[0];
+document.getElementById('endDate').value = today.toISOString().split('T')[0];
+
+document.addEventListener('DOMContentLoaded', () => {
+    loadReport();
+});
+</script>
+{% endblock %}

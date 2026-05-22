@@ -1,0 +1,623 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Preventive Maintenance Calendar{% endblock %}
+
+{% block content %}
+
+<div class="p-8">
+    <!-- HEADER INDUSTRIAL NEON -->
+    <div class="mb-8">
+        <div class="flex items-center justify-between flex-wrap gap-4">
+            <div class="flex items-center gap-4">
+                <div class="w-14 h-14 bg-gradient-to-br from-cyan-500 to-blue-600 rounded-2xl flex items-center justify-center shadow-lg shadow-cyan-500/25">
+                    <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-4xl font-bold gradient-text-preventive">Preventive Maintenance</h1>
+                    <p class="text-white/50 text-sm mt-1">Drag & Drop • Click to Add • Visual Schedule</p>
+                </div>
+            </div>
+            <div class="flex gap-3">
+                <div class="px-4 py-2 bg-yellow-500/20 rounded-full border border-yellow-500/30">
+                    <div class="flex items-center gap-2">
+                        <div class="w-2 h-2 rounded-full bg-yellow-500 animate-pulse"></div>
+                        <span class="text-xs font-mono text-yellow-400">Calendar View</span>
+                    </div>
+                </div>
+                <a href="/division_maintenance" class="flex items-center gap-2 px-5 py-2.5 glass rounded-xl border border-white/10 hover:border-emerald-500/50 transition-all duration-300 group">
+                    <span class="text-emerald-400 group-hover:-translate-x-1 transition-transform">←</span>
+                    <span class="text-sm text-white/80">Back</span>
+                </a>
+            </div>
+        </div>
+        <div class="h-px bg-gradient-to-r from-cyan-500/30 via-blue-500/30 to-transparent mt-6"></div>
+    </div>
+
+    <!-- KPI SUMMARY -->
+    <div class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-6">
+        <div class="glass rounded-xl p-4 border border-white/10">
+            <div class="flex items-center justify-between">
+                <div><p class="text-white/40 text-xs">Pending Tasks</p><p class="text-2xl font-bold text-yellow-400" id="pendingCount">0</p></div>
+                <div class="w-10 h-10 rounded-full bg-yellow-500/20 flex items-center justify-center"><svg class="w-5 h-5 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg></div>
+            </div>
+        </div>
+        <div class="glass rounded-xl p-4 border border-white/10">
+            <div class="flex items-center justify-between">
+                <div><p class="text-white/40 text-xs">In Progress</p><p class="text-2xl font-bold text-amber-400" id="progressCount">0</p></div>
+                <div class="w-10 h-10 rounded-full bg-amber-500/20 flex items-center justify-center"><svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path></svg></div>
+            </div>
+        </div>
+        <div class="glass rounded-xl p-4 border border-white/10">
+            <div class="flex items-center justify-between">
+                <div><p class="text-white/40 text-xs">Completed (Month)</p><p class="text-2xl font-bold text-emerald-400" id="completedCount">0</p></div>
+                <div class="w-10 h-10 rounded-full bg-emerald-500/20 flex items-center justify-center"><svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg></div>
+            </div>
+        </div>
+        <div class="glass rounded-xl p-4 border border-white/10">
+            <div class="flex items-center justify-between">
+                <div><p class="text-white/40 text-xs">Overdue</p><p class="text-2xl font-bold text-red-400" id="overdueCount">0</p></div>
+                <div class="w-10 h-10 rounded-full bg-red-500/20 flex items-center justify-center"><svg class="w-5 h-5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg></div>
+            </div>
+        </div>
+        <div class="glass rounded-xl p-4 border border-white/10">
+            <div class="flex items-center justify-between">
+                <div><p class="text-white/40 text-xs">Total Tasks</p><p class="text-2xl font-bold text-purple-400" id="totalCount">0</p></div>
+                <div class="w-10 h-10 rounded-full bg-purple-500/20 flex items-center justify-center"><svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1"></path></svg></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- LEGEND WARNA INTERVAL -->
+    <div class="flex flex-wrap justify-center gap-6 mb-4">
+        <div class="flex items-center gap-2"><div class="w-3 h-3 rounded-full bg-emerald-500"></div><span class="text-xs text-white/60">Daily</span></div>
+        <div class="flex items-center gap-2"><div class="w-3 h-3 rounded-full bg-blue-500"></div><span class="text-xs text-white/60">Weekly</span></div>
+        <div class="flex items-center gap-2"><div class="w-3 h-3 rounded-full bg-purple-500"></div><span class="text-xs text-white/60">Monthly</span></div>
+        <div class="flex items-center gap-2"><div class="w-3 h-3 rounded-full bg-orange-500"></div><span class="text-xs text-white/60">Quarterly</span></div>
+        <div class="flex items-center gap-2"><div class="w-3 h-3 rounded-full bg-pink-500"></div><span class="text-xs text-white/60">Yearly</span></div>
+        <div class="flex items-center gap-2"><div class="w-3 h-3 rounded-full bg-yellow-500"></div><span class="text-xs text-white/60">In Progress</span></div>
+        <div class="flex items-center gap-2"><div class="w-3 h-3 rounded-full bg-red-500"></div><span class="text-xs text-white/60">Overdue</span></div>
+        <div class="flex items-center gap-2"><div class="w-3 h-3 rounded-full bg-emerald-500/40"></div><span class="text-xs text-white/60">Completed</span></div>
+    </div>
+
+    <!-- FULL CALENDAR -->
+    <div class="glass rounded-2xl p-6 border border-white/10">
+        <div class="flex justify-between items-center mb-4 flex-wrap gap-3">
+            <div class="flex items-center gap-2">
+                <span class="text-xl">📅</span>
+                <h2 class="text-xl font-bold text-white">Maintenance Calendar</h2>
+            </div>
+            <div class="flex gap-3">
+                <select id="calendarIntervalFilter" class="px-3 py-2 bg-black/20 border border-white/10 rounded-lg text-white text-sm focus:border-cyan-500 outline-none transition-all">
+                    <option value="all">All Intervals</option>
+                    <option value="daily">Daily</option>
+                    <option value="weekly">Weekly</option>
+                    <option value="monthly">Monthly</option>
+                    <option value="quarterly">Quarterly</option>
+                    <option value="yearly">Yearly</option>
+                </select>
+                <select id="calendarLineFilter" class="px-3 py-2 bg-black/20 border border-white/10 rounded-lg text-white text-sm focus:border-cyan-500 outline-none transition-all">
+                    <option value="all">All Lines</option>
+                    <option value="Preparation">Preparation Line</option>
+                    <option value="RF">RF Line</option>
+                    <option value="Finish">Finish Line</option>
+                    <option value="Support">Support Production</option>
+                </select>
+                {% if session.role == 'maintenance' %}
+                <button onclick="openQuickAddModal()" class="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white font-bold rounded-lg transition-all duration-300 text-sm">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                    </svg>
+                    <span>Quick Add</span>
+                </button>
+                {% endif %}
+            </div>
+        </div>
+        <div id="calendar"></div>
+    </div>
+</div>
+
+<!-- QUICK ADD MODAL -->
+<div id="quickAddModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 overflow-y-auto py-8">
+    <div class="bg-surface-2 rounded-2xl p-8 w-full max-w-md mx-4 border border-cyan-500/30 shadow-2xl">
+        <div class="flex justify-between items-start mb-6">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-cyan-500/20 rounded-xl flex items-center justify-center">
+                    <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4v16m8-8H4"></path>
+                    </svg>
+                </div>
+                <h3 class="text-2xl font-bold text-white">Add Preventive Task</h3>
+            </div>
+            <button onclick="closeQuickAddModal()" class="text-white/40 hover:text-white text-2xl">✕</button>
+        </div>
+        <form id="quickAddForm">
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-white/60 text-sm mb-2">Machine Code *</label>
+                    <select id="quickMachineCode" required style="background:#020617;color:white" class="w-full border border-white/10 rounded-xl px-4 py-3 text-white focus:border-cyan-500 outline-none">
+                        <option value="" style="background:#020617;color:#94a3b8">Pilih Machine</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-white/60 text-sm mb-2">Task Name *</label>
+                    <input type="text" id="quickTaskName" required class="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-cyan-500 outline-none transition-all" placeholder="Ex: Lubrication Check">
+                </div>
+                <div>
+                    <label class="block text-white/60 text-sm mb-2">Due Date *</label>
+                    <input type="date" id="quickDueDate" required class="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-cyan-500 outline-none transition-all">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-white/60 text-sm mb-2">Interval *</label>
+                        <select id="quickInterval" required class="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-cyan-500 outline-none transition-all">
+                            <option value="daily" style="background:#020617;color:white">📅 Daily</option>
+                            <option value="weekly" style="background:#020617;color:white">📆 Weekly (same day)</option>
+                            <option value="monthly" style="background:#020617;color:white">📆 Monthly (same date)</option>
+                            <option value="quarterly" style="background:#020617;color:white">📆 Quarterly</option>
+                            <option value="yearly" style="background:#020617;color:white">📆 Yearly</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-white/60 text-sm mb-2">Duration (min)</label>
+                        <input type="number" id="quickDuration" value="30" class="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-cyan-500 outline-none transition-all">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-white/60 text-sm mb-2">Category</label>
+                    <select id="quickCategory" class="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-cyan-500 outline-none transition-all">
+                        <option value="Lubrication" style="background:#020617;color:white">🔧 Lubrication</option>
+                        <option value="Electrical" style="background:#020617;color:white">⚡ Electrical</option>
+                        <option value="Mechanical" style="background:#020617;color:white">⚙️ Mechanical</option>
+                        <option value="Cleaning" style="background:#020617;color:white">🧹 Cleaning</option>
+                        <option value="Calibration" style="background:#020617;color:white">📐 Calibration</option>
+                        <option value="Inspection" style="background:#020617;color:white">🔍 Inspection</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-white/60 text-sm mb-2">Description</label>
+                    <textarea id="quickDescription" rows="2" class="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-cyan-500 outline-none transition-all resize-none" placeholder="Optional"></textarea>
+                </div>
+                <div class="bg-cyan-500/10 rounded-xl p-3 border border-cyan-500/30">
+                    <p class="text-[11px] text-cyan-400/80 text-center">💡 <strong>Auto Recurrence:</strong> Task akan otomatis muncul kembali sesuai interval yang dipilih (harian/mingguan/bulanan).</p>
+                </div>
+                <div class="flex gap-3 pt-3">
+                    <button type="button" onclick="closeQuickAddModal()" class="flex-1 py-3 bg-white/10 hover:bg-white/20 rounded-xl text-white transition-all">Batal</button>
+                    <button type="submit" class="flex-1 py-3 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white font-bold rounded-xl transition-all">ADD TASK</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- TASK DETAIL MODAL -->
+<div id="taskDetailModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 overflow-y-auto py-8">
+    <div class="bg-surface-2 rounded-2xl p-8 w-full max-w-md mx-4 border border-emerald-500/30 shadow-2xl">
+        <div class="flex justify-between items-start mb-6">
+            <h3 class="text-2xl font-bold text-white" id="detailTaskTitle">Task Detail</h3>
+            <button onclick="closeTaskDetailModal()" class="text-white/40 hover:text-white text-2xl">✕</button>
+        </div>
+        <div id="taskDetailContent" class="space-y-4"></div>
+        <div class="flex gap-3 mt-6 pt-3 border-t border-white/10" id="taskDetailActions"></div>
+    </div>
+</div>
+
+<!-- CLAIM MODAL -->
+<div id="claimModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50">
+    <div class="bg-surface-2 rounded-2xl p-8 w-full max-w-md mx-4 border border-yellow-500/30 shadow-2xl">
+        <h3 class="text-2xl font-bold text-white mb-4">Claim Task</h3>
+        <p class="text-xs text-yellow-400 mb-4" id="claimTaskName"></p>
+        <input type="text" id="claim_name" placeholder="Nama Maintenance" class="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-white mb-3">
+        <input type="text" id="claim_nik" placeholder="NIK" class="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-white mb-4">
+        <div class="flex gap-3"><button onclick="closeClaimModal()" class="flex-1 py-3 bg-white/10 rounded-xl">Batal</button><button onclick="submitClaim()" class="flex-1 py-3 bg-gradient-to-r from-yellow-500 to-amber-500 text-black font-bold rounded-xl">CLAIM</button></div>
+    </div>
+</div>
+
+<!-- COMPLETE MODAL WITH PHOTO/VIDEO UPLOAD -->
+<div id="completeModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 overflow-y-auto py-8">
+    <div class="bg-surface-2 rounded-2xl p-8 w-full max-w-md mx-4 border border-emerald-500/30 shadow-2xl">
+        <h3 class="text-2xl font-bold text-white mb-4">Complete Task</h3>
+        <p class="text-xs text-emerald-400 mb-4" id="completeTaskName"></p>
+        <div class="space-y-4">
+            <div><input type="text" id="complete_name" placeholder="Nama Maintenance" class="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-white"></div>
+            <div><input type="text" id="complete_nik" placeholder="NIK" class="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-white"></div>
+            <div><textarea id="complete_notes" rows="3" placeholder="Completion Notes" class="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-white resize-none"></textarea></div>
+            
+            <!-- Upload Foto/Video -->
+            <div class="border-2 border-dashed border-white/20 rounded-xl p-4 text-center hover:border-emerald-500/50 transition-all duration-300 cursor-pointer" onclick="document.getElementById('completionFile').click()">
+                <input type="file" id="completionFile" accept="image/*,video/*" class="hidden" onchange="previewFile(this)">
+                <svg class="w-8 h-8 text-white/30 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                </svg>
+                <p class="text-white/40 text-xs">Upload foto atau video bukti pekerjaan</p>
+                <p class="text-white/20 text-[9px] mt-1">PNG, JPG, JPEG, GIF, MP4 (Max 16MB)</p>
+            </div>
+            <div id="filePreview" class="hidden mt-2">
+                <div class="relative inline-block">
+                    <img id="previewImg" class="h-20 rounded-lg border border-emerald-500/50">
+                    <video id="previewVideo" class="h-20 rounded-lg border border-emerald-500/50 hidden" controls></video>
+                    <button type="button" onclick="removeFile()" class="absolute -top-2 -right-2 w-5 h-5 bg-red-500 rounded-full text-white text-[10px] flex items-center justify-center">✕</button>
+                </div>
+                <p id="fileName" class="text-[10px] text-white/40 mt-1"></p>
+            </div>
+            
+            <div class="flex gap-3 pt-3">
+                <button onclick="closeCompleteModal()" class="flex-1 py-3 bg-white/10 rounded-xl">Batal</button>
+                <button onclick="submitComplete()" class="flex-1 py-3 bg-gradient-to-r from-emerald-500 to-cyan-500 text-black font-bold rounded-xl">COMPLETE</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<link href="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.js"></script>
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+
+<style>
+.glass { background: rgba(13, 19, 33, 0.6); backdrop-filter: blur(10px); }
+.gradient-text-preventive { background: linear-gradient(135deg, #06b6d4, #3b82f6); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.fc { background: rgba(0,0,0,0.3); border-radius: 1rem; padding: 1rem; }
+.fc .fc-toolbar-title { color: white; font-size: 1.25rem; font-weight: bold; }
+.fc .fc-button-primary { background: #0f172a; border-color: #10b981; }
+.fc .fc-button-primary:hover { background: #10b981; border-color: #10b981; }
+.fc .fc-daygrid-day { background: rgba(255,255,255,0.05); border-color: #1e293b; }
+.fc .fc-daygrid-day-number { color: #94a3b8; }
+.fc .fc-col-header-cell { background: #0f172a; color: #e2e8f0; }
+.fc-day-today { background: rgba(16,185,129,0.1) !important; }
+</style>
+
+<script>
+let calendar = null;
+let allTasks = [];
+let currentTaskId = null;
+let currentCalendarDate = null;
+let selectedFile = null;
+const socket = io();
+const isMaintenance = '{{ session.role }}' === 'maintenance';
+
+// Warna berdasarkan interval
+const intervalColors = {
+    daily: '#10b981',    // emerald
+    weekly: '#3b82f6',   // blue
+    monthly: '#8b5cf6',  // purple
+    quarterly: '#f97316', // orange
+    yearly: '#ec4899'    // pink
+};
+
+// Load data
+async function loadTasks() {
+    try {
+        const response = await fetch('/api/preventive/tasks');
+        const data = await response.json();
+        if (data.success) {
+            allTasks = data.tasks;
+            updateKPIs();
+            updateCalendar();
+        }
+    } catch (error) { console.error('Error:', error); }
+}
+
+function updateKPIs() {
+    const today = new Date().toISOString().split('T')[0];
+    const pending = allTasks.filter(t => t.status === 'open' && t.next_due_date >= today).length;
+    const progress = allTasks.filter(t => t.status === 'in_progress').length;
+    const thisMonth = allTasks.filter(t => t.status === 'completed' && t.completed_at && new Date(t.completed_at).getMonth() === new Date().getMonth()).length;
+    const overdue = allTasks.filter(t => t.status === 'overdue').length;
+    const total = allTasks.length;
+    document.getElementById('pendingCount').innerText = pending;
+    document.getElementById('progressCount').innerText = progress;
+    document.getElementById('completedCount').innerText = thisMonth;
+    document.getElementById('overdueCount').innerText = overdue;
+    document.getElementById('totalCount').innerText = total;
+}
+
+function updateCalendar() {
+    if (!calendar) return;
+    const lineFilter = document.getElementById('calendarLineFilter')?.value || 'all';
+    const intervalFilter = document.getElementById('calendarIntervalFilter')?.value || 'all';
+    
+    let filtered = [...allTasks];
+    if (lineFilter !== 'all') filtered = filtered.filter(t => t.machine_line === lineFilter);
+    if (intervalFilter !== 'all') filtered = filtered.filter(t => t.interval_type === intervalFilter);
+    
+    const events = filtered.map(task => {
+        let color = intervalColors[task.interval_type] || '#10b981';
+        if (task.status === 'overdue') color = '#ef4444';
+        else if (task.status === 'in_progress') color = '#eab308';
+        else if (task.status === 'completed') color = '#22c55e80';
+        
+        return {
+            id: task.id,
+            title: `${task.machine_code}: ${task.task_name}`,
+            start: task.next_due_date,
+            color: color,
+            textColor: '#fff',
+            extendedProps: { task: task }
+        };
+    });
+    calendar.removeAllEvents();
+    calendar.addEventSource(events);
+}
+
+function initCalendar() {
+    const calendarEl = document.getElementById('calendar');
+    calendar = new FullCalendar.Calendar(calendarEl, {
+        initialView: 'dayGridMonth',
+        headerToolbar: { left: 'prev,next today', center: 'title', right: 'dayGridMonth,timeGridWeek' },
+        height: 'auto',
+        editable: false,
+        selectable: true,
+        eventClick: function(info) { showTaskDetail(info.event.extendedProps.task); },
+        dateClick: function(info) {
+            if (isMaintenance) {
+                // Set due date ke tanggal yang diklik
+                document.getElementById('quickDueDate').value = info.dateStr;
+                openQuickAddModal();
+            }
+        },
+        dayMaxEvents: true,
+        locale: 'id',
+        buttonText: { today: 'Hari Ini', month: 'Bulan', week: 'Minggu' }
+    });
+    calendar.render();
+    updateCalendar();
+}
+
+async function showTaskDetail(task) {
+    document.getElementById('detailTaskTitle').innerHTML = task.task_name;
+    const statusBadge = task.status === 'completed' ? '✅ COMPLETED' : task.status === 'in_progress' ? '🟡 IN PROGRESS' : task.status === 'overdue' ? '🔴 OVERDUE' : '📌 OPEN';
+    const statusColor = task.status === 'completed' ? 'text-emerald-400' : task.status === 'in_progress' ? 'text-yellow-400' : task.status === 'overdue' ? 'text-red-400' : 'text-cyan-400';
+    const intervalIcon = { daily: '📅', weekly: '📆', monthly: '📆', quarterly: '📆', yearly: '📆' }[task.interval_type] || '📅';
+    
+    document.getElementById('taskDetailContent').innerHTML = `
+        <div class="bg-black/30 rounded-xl p-4 space-y-2">
+            <div class="flex justify-between"><span class="text-white/50">Machine</span><span class="text-white">${task.machine_code}</span></div>
+            <div class="flex justify-between"><span class="text-white/50">Line</span><span class="text-white">${task.machine_line || '-'}</span></div>
+            <div class="flex justify-between"><span class="text-white/50">Due Date</span><span class="text-white">${task.next_due_date}</span></div>
+            <div class="flex justify-between"><span class="text-white/50">Interval</span><span class="text-white">${intervalIcon} ${task.interval_type}</span></div>
+            <div class="flex justify-between"><span class="text-white/50">Status</span><span class="${statusColor}">${statusBadge}</span></div>
+            ${task.description ? `<div class="pt-2 border-t border-white/10"><span class="text-white/50">Description</span><p class="text-white/70 text-sm mt-1">${task.description}</p></div>` : ''}
+            ${task.assigned_to ? `<div class="pt-2 border-t border-white/10"><span class="text-white/50">Assigned To</span><p class="text-white/70">${task.assigned_to}</p></div>` : ''}
+            ${task.completion_notes ? `<div class="pt-2 border-t border-white/10"><span class="text-white/50">Completion Notes</span><p class="text-white/70 text-sm">${task.completion_notes}</p></div>` : ''}
+            ${task.completion_photo ? `<div class="pt-2 border-t border-white/10"><span class="text-white/50">Evidence</span><button onclick="showEvidence('${task.completion_photo}')" class="text-cyan-400 text-xs">📷 Lihat Bukti</button></div>` : ''}
+        </div>
+    `;
+    
+    let actionsHtml = '';
+    if (isMaintenance && task.status !== 'completed') {
+        if (task.status === 'open' || task.status === 'overdue') {
+            actionsHtml = `<button onclick="openClaimModal(${task.id}, '${task.task_name}')" class="flex-1 py-3 bg-gradient-to-r from-yellow-500 to-amber-500 hover:from-yellow-600 hover:to-amber-600 text-black font-bold rounded-xl">📌 CLAIM TASK</button>`;
+        } else if (task.status === 'in_progress') {
+            actionsHtml = `<button onclick="openCompleteModal(${task.id}, '${task.task_name}')" class="flex-1 py-3 bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-600 hover:to-cyan-600 text-black font-bold rounded-xl">✅ COMPLETE TASK</button>`;
+        }
+    }
+    document.getElementById('taskDetailActions').innerHTML = actionsHtml;
+    document.getElementById('taskDetailModal').classList.remove('hidden');
+}
+
+function showEvidence(filename) {
+    const modal = document.createElement('div');
+    modal.className = 'fixed inset-0 bg-black/90 backdrop-blur-sm flex items-center justify-center z-[100]';
+    const ext = filename.split('.').pop().toLowerCase();
+    if (['jpg','jpeg','png','gif','webp'].includes(ext)) {
+        modal.innerHTML = `<div class="relative"><img src="/uploads/${filename}" class="max-w-[90vw] max-h-[90vh] rounded-xl"><button onclick="this.parentElement.parentElement.remove()" class="absolute top-4 right-4 text-white text-2xl">✕</button></div>`;
+    } else if (ext === 'mp4') {
+        modal.innerHTML = `<div class="relative"><video src="/uploads/${filename}" controls class="max-w-[90vw] max-h-[90vh] rounded-xl"></video><button onclick="this.parentElement.parentElement.remove()" class="absolute top-4 right-4 text-white text-2xl">✕</button></div>`;
+    }
+    document.body.appendChild(modal);
+    modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+}
+
+function closeTaskDetailModal() { document.getElementById('taskDetailModal').classList.add('hidden'); }
+function openQuickAddModal() { document.getElementById('quickAddModal').classList.remove('hidden'); loadMachinesForSelect(); }
+function closeQuickAddModal() { document.getElementById('quickAddModal').classList.add('hidden'); }
+
+async function loadMachinesForSelect() {
+    try {
+        const response = await fetch('/api/machines/all');
+        const data = await response.json();
+        const select = document.getElementById('quickMachineCode');
+        if (select && data.machines) {
+            select.innerHTML = '<option value="">Pilih Machine</option>' + data.machines.map(m => `<option value="${m.code}" data-line="${m.line}">${m.code} - ${m.name} (${m.line})</option>`).join('');
+        }
+    } catch (error) { console.error('Error:', error); }
+}
+
+document.getElementById('quickAddForm')?.addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const dueDate = document.getElementById('quickDueDate').value;
+    if (!dueDate) {
+        alert('❌ Due Date wajib diisi!');
+        return;
+    }
+    
+    // Validasi tanggal tidak boleh kurang dari hari ini
+    const today = new Date().toISOString().split('T')[0];
+    if (dueDate < today) {
+        if (!confirm('⚠️ Due Date kurang dari hari ini. Lanjutkan?')) return;
+    }
+
+    const data = {
+        machine_code: document.getElementById('quickMachineCode').value,
+        task_name: document.getElementById('quickTaskName').value,
+        description: document.getElementById('quickDescription').value,
+        interval_type: document.getElementById('quickInterval').value,
+        estimated_duration: parseInt(document.getElementById('quickDuration').value) || 30,
+        category: document.getElementById('quickCategory').value,
+        next_due_date: document.getElementById('quickDueDate').value
+    };
+    if (!data.machine_code || !data.task_name || !data.next_due_date) {
+        alert('❌ Machine, Task Name, dan Due Date wajib diisi!');
+        return;
+    }
+    try {
+        const response = await fetch('/api/preventive/task/create', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+        const result = await response.json();
+        if (result.success) {
+            alert('✅ Task berhasil dibuat!');
+            closeQuickAddModal();
+            loadTasks();
+        } else { alert('❌ Gagal: ' + result.message); }
+    } catch (error) { alert('Error: ' + error.message); }
+});
+
+document.getElementById('calendarLineFilter')?.addEventListener('change', () => { updateCalendar(); });
+document.getElementById('calendarIntervalFilter')?.addEventListener('change', () => { updateCalendar(); });
+
+function openClaimModal(taskId, taskName) { currentTaskId = taskId; document.getElementById('claimModal').classList.remove('hidden'); document.getElementById('claimTaskName').innerText = taskName; }
+function closeClaimModal() { document.getElementById('claimModal').classList.add('hidden'); }
+function openCompleteModal(taskId, taskName) { currentTaskId = taskId; document.getElementById('completeModal').classList.remove('hidden'); document.getElementById('completeTaskName').innerText = taskName; selectedFile = null; document.getElementById('filePreview').classList.add('hidden'); }
+function closeCompleteModal() { document.getElementById('completeModal').classList.add('hidden'); }
+
+function previewFile(input) {
+    if (input.files && input.files[0]) {
+        selectedFile = input.files[0];
+        const preview = document.getElementById('filePreview');
+        const fileName = document.getElementById('fileName');
+        const previewImg = document.getElementById('previewImg');
+        const previewVideo = document.getElementById('previewVideo');
+        fileName.innerText = selectedFile.name;
+        
+        const ext = selectedFile.name.split('.').pop().toLowerCase();
+        if (['jpg','jpeg','png','gif','webp'].includes(ext)) {
+            previewImg.classList.remove('hidden');
+            previewVideo.classList.add('hidden');
+            const reader = new FileReader();
+            reader.onload = (e) => { previewImg.src = e.target.result; };
+            reader.readAsDataURL(selectedFile);
+        } else if (ext === 'mp4') {
+            previewImg.classList.add('hidden');
+            previewVideo.classList.remove('hidden');
+            previewVideo.src = URL.createObjectURL(selectedFile);
+        }
+        preview.classList.remove('hidden');
+    }
+}
+function removeFile() { selectedFile = null; document.getElementById('completionFile').value = ''; document.getElementById('filePreview').classList.add('hidden'); }
+
+async function submitClaim() {
+    const name = document.getElementById('claim_name')?.value.trim();
+    const nik = document.getElementById('claim_nik')?.value.trim();
+    
+    if (!name || !nik) { 
+        alert('❌ Nama dan NIK wajib diisi!'); 
+        return; 
+    }
+    
+    // Disable button dan tampilkan loading
+    const submitBtn = document.querySelector('#claimModal button[onclick="submitClaim()"]');
+    const originalText = submitBtn.innerHTML;
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '⏳ Processing...';
+    
+    try {
+        const response = await fetch(`/api/preventive/task/${currentTaskId}/claim`, {
+            method: 'POST', 
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ assigned_to: name, assigned_nik: nik })
+        });
+        const data = await response.json();
+        
+        if (data.success) {
+            alert('✅ Task berhasil di-claim!');
+            closeClaimModal();  // Tutup modal
+            loadTasks();        // Refresh data
+        } else { 
+            alert('❌ Gagal: ' + data.message);
+        }
+    } catch (error) { 
+        alert('Error: ' + error.message); 
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalText;
+    }
+}
+
+async function submitComplete() {
+    const name = document.getElementById('complete_name')?.value.trim();
+    const nik = document.getElementById('complete_nik')?.value.trim();
+    const notes = document.getElementById('complete_notes')?.value.trim();
+    
+    if (!name || !nik) { 
+        alert('❌ Nama dan NIK wajib diisi!'); 
+        return; 
+    }
+    
+    // Disable button dan tampilkan loading
+    const submitBtn = document.querySelector('#completeModal button[onclick="submitComplete()"]');
+    const originalText = submitBtn.innerHTML;
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '⏳ Processing...';
+    
+    const formData = new FormData();
+    formData.append('completed_by', name);
+    formData.append('completed_nik', nik);
+    formData.append('completion_notes', notes || '');
+    if (selectedFile) formData.append('completion_photo', selectedFile);
+    
+    try {
+        const response = await fetch(`/api/preventive/task/${currentTaskId}/complete`, { 
+            method: 'POST', 
+            body: formData 
+        });
+        const data = await response.json();
+        
+        if (data.success) {
+            alert('✅ Task berhasil diselesaikan!');
+            closeCompleteModal();  // Tutup modal
+            removeFile();          // Reset file
+            loadTasks();           // Refresh data
+        } else { 
+            alert('❌ Gagal: ' + data.message);
+        }
+    } catch (error) { 
+        alert('Error: ' + error.message); 
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalText;
+    }
+}
+
+async function submitComplete() {
+    const name = document.getElementById('complete_name')?.value.trim();
+    const nik = document.getElementById('complete_nik')?.value.trim();
+    const notes = document.getElementById('complete_notes')?.value.trim();
+    if (!name || !nik) { alert('❌ Nama dan NIK wajib diisi!'); return; }
+    
+    const formData = new FormData();
+    formData.append('completed_by', name);
+    formData.append('completed_nik', nik);
+    formData.append('completion_notes', notes || '');
+    if (selectedFile) formData.append('completion_photo', selectedFile);
+    
+    try {
+        const response = await fetch(`/api/preventive/task/${currentTaskId}/complete`, { method: 'POST', body: formData });
+        const data = await response.json();
+        if (data.success) { alert('✅ Task berhasil diselesaikan!'); closeCompleteModal(); loadTasks(); }
+        else { alert('❌ Gagal: ' + data.message); }
+    } catch (error) { alert('Error: ' + error.message); }
+}
+
+socket.on('preventive_reminder', function(data) {
+    if (data.overdue_count > 0) {
+        const toast = document.createElement('div');
+        toast.className = 'fixed bottom-4 right-4 bg-red-500/20 border border-red-500/50 text-red-400 text-sm px-4 py-3 rounded-lg backdrop-blur z-50';
+        toast.innerHTML = `⚠️ Ada ${data.overdue_count} task OVERDUE!`;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 5000);
+    }
+    loadTasks();
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+    initCalendar();
+    loadTasks();
+});
+</script>
+{% endblock %}

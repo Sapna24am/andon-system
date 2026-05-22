@@ -1,0 +1,366 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Dashboard • Control Center{% endblock %}
+
+{% block content %}
+
+<!-- Dashboard Title - Premium Style -->
+<div class="mb-10">
+    <div class="flex items-center justify-between">
+        <div>
+            <div class="flex items-center gap-3 mb-2">
+                <div class="w-10 h-10 bg-gradient-to-br from-emerald-500 to-cyan-500 rounded-xl flex items-center justify-center text-xl shadow-lg shadow-emerald-500/25">
+                    <svg class="w-5 h-5 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                    </svg>
+                </div>
+                <h2 class="text-3xl font-bold gradient-text">Dashboard</h2>
+                <span class="px-3 py-1 text-[10px] font-mono bg-emerald-500/20 text-emerald-400 rounded-full border border-emerald-500/30">ACTIVE</span>
+            </div>
+            <p class="text-white/40 text-sm ml-14">
+                Centralized operational monitoring • Real-time production and safety overview
+            </p>
+        </div>
+        <div class="flex items-center gap-2">
+            <div class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
+            <span class="text-[10px] text-white/30 font-mono">SYSTEM ONLINE</span>
+        </div>
+    </div>
+    <div class="h-px bg-gradient-to-r from-emerald-500/30 via-cyan-500/30 to-transparent mt-4"></div>
+</div>
+
+<!-- Row 1: 4 KPI Cards - Executive Style -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    
+    <!-- OEE Card -->
+    <div class="glass rounded-2xl p-6 border border-emerald-500/20 hover:border-emerald-500/50 transition-all duration-300 group hover:scale-105">
+        <div class="flex items-center justify-between mb-4">
+            <span class="text-white/40 text-xs uppercase tracking-wider font-mono">OEE • Overall Equipment Effectiveness</span>
+            <svg class="w-6 h-6 text-emerald-400 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+            </svg>
+        </div>
+        <div class="text-4xl font-bold text-emerald-400 mb-2" id="oeeValue">87.4%</div>
+        <div class="w-full bg-white/10 rounded-full h-2">
+            <div class="bg-gradient-to-r from-emerald-500 to-cyan-500 h-2 rounded-full" style="width: 87.4%"></div>
+        </div>
+        <div class="flex justify-between items-center mt-3">
+            <p class="text-white/30 text-[10px] font-mono" data-target="oee-target">TARGET: 85%</p>
+            <p class="text-emerald-400/60 text-[10px]">▲ +2.4%</p>
+        </div>
+    </div>    
+    
+    <!-- Active Incident Ticket Card -->
+    <div class="glass rounded-2xl p-6 border border-red-500/20 hover:border-red-500/50 transition-all duration-300 group hover:scale-105">
+        <div class="flex items-center justify-between mb-4">
+            <span class="text-white/40 text-xs uppercase tracking-wider font-mono">ACTIVE INCIDENTS • OPEN TICKETS</span>
+            <svg class="w-6 h-6 text-red-400 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+            </svg>
+        </div>
+        <div class="text-4xl font-bold text-red-400 mb-2" id="activeIncidents">0</div>
+        <div class="flex justify-between items-center mt-3">
+            <p class="text-white/30 text-[10px] font-mono">CRITICAL: <span id="criticalCount">0</span></p>
+            <p class="text-red-400/60 text-[10px] animate-pulse">● LIVE</p>
+        </div>
+    </div>
+    
+    <!-- System Uptime Card -->
+    <div class="glass rounded-2xl p-6 border border-cyan-500/20 hover:border-cyan-500/50 transition-all duration-300 group hover:scale-105">
+        <div class="flex items-center justify-between mb-4">
+            <span class="text-white/40 text-xs uppercase tracking-wider font-mono">ELECTRICITY CONSUMPTION</span>
+            <svg class="w-6 h-6 text-cyan-400 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.636 18.364a9 9 0 010-12.728m12.728 0a9 9 0 010 12.728m-9.9-2.829a5 5 0 010-7.07m7.072 0a5 5 0 010 7.07M13 12a1 1 0 11-2 0 1 1 0 012 0z"></path>
+            </svg>
+        </div>
+        <div class="text-4xl font-bold text-cyan-400 mb-2" id="uptime">99.97%</div>
+        <div class="flex justify-between items-center mt-3">
+            <p class="text-white/30 text-[10px] font-mono">SLA: 99.9%</p>
+            <p class="text-cyan-400/60 text-[10px]">● EXCEEDS</p>
+        </div>
+    </div>
+    
+     <!-- Output MTD Card -->
+    <div class="glass rounded-2xl p-6 border border-amber-500/20 hover:border-amber-500/50 transition-all duration-300 group hover:scale-105">
+        <div class="flex items-center justify-between mb-4">
+            <span class="text-white/40 text-xs uppercase tracking-wider font-mono">OUTPUT • TOTAL PRODUCTION</span>
+            <svg class="w-6 h-6 text-amber-400 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path>
+            </svg>
+        </div>
+        <div class="text-4xl font-bold text-amber-400 mb-2" id="outputMTD">0</div>
+        <div class="flex justify-between items-center mt-3">
+            <p class="text-white/30 text-[10px] font-mono" data-target="output-target">TARGET: 5000 m³</p>
+            <p class="text-amber-400/60 text-[10px]" id="outputTrend">⟳ Loading</p>
+        </div>
+    </div>
+</div>
+
+<!-- Row 2: Chart (2/3) + Critical Feed (1/3) -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+    
+    <!-- Production Output Chart -->
+    <div class="lg:col-span-2 glass rounded-2xl p-6 border border-white/10 hover:border-cyan-500/30 transition-all duration-300">
+        <div class="flex items-center justify-between mb-6">
+            <div class="flex items-center gap-2">
+                <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                </svg>
+                <h3 class="text-lg font-semibold text-white">Production Output</h3>
+            </div>
+            <select id="chartShiftSelect" class="px-3 py-1.5 bg-black/20 border border-white/10 rounded-lg text-white text-xs focus:border-cyan-500 outline-none transition-all">
+                <option value="PAGI">PAGI Shift (07:00 - 16:00)</option>
+                <option value="MALAM">MALAM Shift (16:00 - 07:00)</option>
+            </select>
+        </div>
+        <div class="relative">
+            <canvas id="productionChart" height="300" class="w-full h-auto"></canvas>
+        </div>
+        <div class="flex flex-wrap justify-center gap-6 mt-4 pt-3 border-t border-white/10">
+            <div class="flex items-center gap-2"><div class="w-3 h-3 rounded bg-emerald-500"></div><span class="text-xs text-white/60">Output OK (m³)</span></div>
+            <div class="flex items-center gap-2"><div class="w-3 h-3 rounded bg-red-500"></div><span class="text-xs text-white/60">Scrap (m³)</span></div>
+            <div class="flex items-center gap-2"><div class="w-3 h-3 rounded bg-amber-500"></div><span class="text-xs text-white/60">Yield (%)</span></div>
+        </div>
+    </div>
+    
+    <!-- Critical Feed (Andon Tickets) -->
+    <div class="glass rounded-2xl p-6 border border-white/10 hover:border-red-500/30 transition-all duration-300">
+        <div class="flex items-center justify-between mb-6">
+            <div class="flex items-center gap-2">
+                <svg class="w-5 h-5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
+                </svg>
+                <h3 class="text-lg font-semibold text-white">Critical Feed</h3>
+            </div>
+            <span class="text-xs text-red-400 animate-pulse flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span> LIVE
+            </span>
+        </div>
+        <div id="criticalFeed" class="space-y-3 max-h-[320px] overflow-y-auto custom-scroll">
+            <div class="text-center text-white/40 py-8 flex flex-col items-center gap-2">
+                <svg class="w-8 h-8 text-white/20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path>
+                </svg>
+                <span class="text-sm">Loading critical alerts...</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Row 3: Division Matrix (2x2) + AI Risk Scan -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+    
+    <!-- Division Matrix -->
+    <div class="glass rounded-2xl p-6 border border-white/10 hover:border-emerald-500/30 transition-all duration-300">
+        <div class="flex items-center gap-2 mb-6">
+            <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+            </svg>
+            <h3 class="text-lg font-semibold text-white">Division Performance Matrix</h3>
+            <span class="px-2 py-0.5 text-[9px] font-mono bg-white/5 rounded-full text-white/30">TICKET RESOLUTION</span>
+        </div>
+        <div id="divisionMatrix" class="grid grid-cols-2 gap-4"></div>
+    </div>
+    
+    <!-- AI Risk Scan -->
+    <div class="glass rounded-2xl p-6 border border-emerald-500/30 relative overflow-hidden group">
+        <div class="absolute top-0 right-0 w-40 h-40 bg-emerald-500/10 rounded-full blur-2xl group-hover:scale-150 transition-transform duration-700"></div>
+        <div class="absolute bottom-0 left-0 w-32 h-32 bg-cyan-500/10 rounded-full blur-2xl group-hover:scale-150 transition-transform duration-700"></div>
+        
+        <div class="flex items-center justify-between mb-6 relative z-10">
+            <div class="flex items-center gap-2">
+                <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                </svg>
+                <h3 class="text-lg font-semibold gradient-text">AI Risk Scan & Forecast</h3>
+            </div>
+            <div class="flex items-center gap-2">
+                <div class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></div>
+                <span class="text-[10px] text-emerald-400 font-mono">NEURAL ENGINE</span>
+            </div>
+        </div>
+        
+        <div id="aiRiskScan" class="space-y-4 relative z-10"></div>
+    </div>
+</div>
+
+<!-- Row 4: Predictive Insights Summary -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div class="glass rounded-2xl p-5 border border-white/10">
+        <div class="flex items-center gap-2 mb-3">
+            <svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+            </svg>
+            <h4 class="text-sm font-semibold text-white">Predictive Insight</h4>
+        </div>
+        <p id="predictiveInsight" class="text-white/60 text-xs">Analyzing production patterns...</p>
+    </div>
+    <div class="glass rounded-2xl p-5 border border-white/10">
+        <div class="flex items-center gap-2 mb-3">
+            <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            <h4 class="text-sm font-semibold text-white">Risk Level</h4>
+        </div>
+        <div class="flex items-center gap-2">
+            <div id="riskLevelBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-400">LOW</div>
+            <span id="riskConfidence" class="text-[10px] text-white/30">95% confidence</span>
+        </div>
+    </div>
+    <div class="glass rounded-2xl p-5 border border-white/10">
+        <div class="flex items-center gap-2 mb-3">
+            <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1"></path>
+            </svg>
+            <h4 class="text-sm font-semibold text-white">Recommendation</h4>
+        </div>
+        <p id="recommendation" class="text-white/60 text-xs">Standby - monitoring active</p>
+    </div>
+</div>
+
+<style>
+.glass { background: rgba(13, 19, 33, 0.6); backdrop-filter: blur(10px); }
+.gradient-text { background: linear-gradient(135deg, #10b981, #06b6d4); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.custom-scroll::-webkit-scrollbar { width: 4px; }
+.custom-scroll::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); border-radius: 4px; }
+.custom-scroll::-webkit-scrollbar-thumb { background: rgba(16,185,129,0.5); border-radius: 4px; }
+.division-card { transition: all 0.3s ease; }
+.division-card:hover { transform: translateY(-2px); }
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ url_for('static', filename='js/constants.js') }}"></script>
+<script src="{{ url_for('static', filename='js/chart-config.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Pastikan sidebar toggle berfungsi
+    const sidebar = document.getElementById('sidebar');
+    const toggleBtn = document.getElementById('toggleSidebarBtn');
+    
+    if (toggleBtn && sidebar) {
+        // Hapus listener lama jika ada, tambahkan yang baru
+        const newToggleBtn = toggleBtn.cloneNode(true);
+        toggleBtn.parentNode.replaceChild(newToggleBtn, toggleBtn);
+        
+        newToggleBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            const isHidden = sidebar.style.marginLeft === '-288px';
+            if (isHidden) {
+                sidebar.style.marginLeft = '0';
+                localStorage.setItem('sidebarHidden', 'false');
+            } else {
+                sidebar.style.marginLeft = '-288px';
+                localStorage.setItem('sidebarHidden', 'true');
+            }
+            window.dispatchEvent(new Event('resize'));
+        });
+    }
+});
+</script>
+
+<script>
+// Helper function to fix timestamp display
+function formatDisplayTime(timestamp) {
+    if (!timestamp) return '-';
+    // Timestamp dari backend sudah dalam format string WIB
+    // Tapi jika masih ISO, konversi
+    if (timestamp.includes('T')) {
+        return timestamp.replace('T', ' ').slice(0, 16);
+    }
+    return timestamp;
+}
+
+// Override loadCriticalFeed setelah DashboardManager diinisialisasi
+document.addEventListener('DOMContentLoaded', function() {
+    // Tunggu dashboard terinisialisasi
+    setTimeout(function() {
+        if (window.dashboard && window.dashboard.loadCriticalFeed) {
+            // Simpan fungsi asli
+            const originalLoad = window.dashboard.loadCriticalFeed.bind(window.dashboard);
+            
+            // Override dengan fungsi yang sudah diperbaiki
+            window.dashboard.loadCriticalFeed = async function() {
+                try {
+                    const response = await fetch('/api/critical_tickets');
+                    const tickets = await response.json();
+                    
+                    const container = document.getElementById('criticalFeed');
+                    const activeIncidents = document.getElementById('activeIncidents');
+                    const criticalCount = document.getElementById('criticalCount');
+                    
+                    if (!tickets || tickets.length === 0) {
+                        if (container) {
+                            container.innerHTML = `<div class="text-center text-white/40 py-8 flex flex-col items-center gap-2">
+                                <svg class="w-8 h-8 text-white/20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                <span class="text-sm">No critical alerts</span>
+                                <span class="text-[10px] text-white/20">All systems operational</span>
+                            </div>`;
+                        }
+                        if (activeIncidents) activeIncidents.innerText = '0';
+                        if (criticalCount) criticalCount.innerText = '0';
+                        return;
+                    }
+                    
+                    const criticalTickets = tickets.filter(t => t.status === 'open').length;
+                    if (activeIncidents) activeIncidents.innerText = tickets.length;
+                    if (criticalCount) criticalCount.innerText = criticalTickets;
+                    
+                    if (container) {
+                        container.innerHTML = tickets.slice(0, 5).map(ticket => {
+                            // PERBAIKAN: Format timestamp dengan benar
+                            let displayTime = ticket.timestamp;
+                            if (displayTime && displayTime !== '-') {
+                                // Jika timestamp mengandung 'T' (ISO format), konversi
+                                if (displayTime.includes('T')) {
+                                    displayTime = displayTime.replace('T', ' ').slice(0, 16);
+                                }
+                                // Jika timestamp masih UTC (terlihat +7 jam), ini sebenarnya sudah WIB
+                                // Tidak perlu manipulasi tambahan
+                            }
+                            
+                            return `
+                                <div class="bg-red-500/5 border border-red-500/20 rounded-xl p-3 hover:bg-red-500/10 hover:border-red-500/40 transition-all duration-300">
+                                    <div class="flex items-start justify-between">
+                                        <div class="flex-1">
+                                            <div class="flex items-center gap-2 mb-1 flex-wrap">
+                                                <span class="font-mono text-[10px] text-red-400 bg-red-500/10 px-2 py-0.5 rounded-full">${this.escapeHtml(ticket.ticket_code)}</span>
+                                                <span class="text-[9px] ${ticket.status === 'open' ? 'bg-red-500/30 text-red-400' : 'bg-yellow-500/30 text-yellow-400'} px-2 py-0.5 rounded-full">${ticket.status}</span>
+                                            </div>
+                                            <p class="text-xs text-white font-medium">${this.escapeHtml(ticket.title)}</p>
+                                            <div class="flex items-center gap-3 mt-1">
+                                                <p class="text-[9px] text-white/40 font-mono">📍 ${this.escapeHtml(ticket.line || 'Unknown')}</p>
+                                                <p class="text-[9px] text-white/40">🕐 ${displayTime}</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('');
+                        
+                        if (tickets.length > 5) {
+                            container.innerHTML += `<div class="text-center text-[10px] text-white/30 pt-2">+ ${tickets.length - 5} more tickets</div>`;
+                        }
+                    }
+                } catch (err) {
+                    console.error('[Dashboard] Failed to load critical feed:', err);
+                }
+            };
+        }
+    }, 500);
+});
+</script>
+
+<script>
+// Socket.IO connection (from base.html)
+const socket = io();
+
+// Dashboard is initialized in dashboard.js
+// No additional inline scripts needed
+</script>
+
+{% endblock %}

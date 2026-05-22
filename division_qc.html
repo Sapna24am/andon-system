@@ -1,0 +1,778 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Quality Control Center{% endblock %}
+
+{% block content %}
+
+<div class="p-8">
+    <!-- HEADER INDUSTRIAL NEON -->
+    <div class="mb-10">
+        <div class="flex items-center justify-between flex-wrap gap-4">
+            <div class="flex items-center gap-4">
+                <div class="w-14 h-14 bg-gradient-to-br from-emerald-500 to-cyan-500 rounded-2xl flex items-center justify-center text-3xl shadow-lg shadow-emerald-500/25">
+                    <svg class="w-7 h-7 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-4xl font-bold gradient-text">Quality Control Center</h1>
+                    <p class="text-white/50 text-sm mt-1">Inspection • Defect Analysis • Quality Assurance</p>
+                </div>
+            </div>
+            
+            {% if session.role == 'qc' %}
+            <button onclick="openCreateModal()" class="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-600 hover:to-cyan-600 text-black font-bold rounded-xl transition-all duration-300 group">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                </svg>
+                <span>Buat Laporan QC Baru</span>
+            </button>
+            {% endif %}
+        </div>
+        <div class="h-px bg-gradient-to-r from-emerald-500/30 via-cyan-500/30 to-transparent mt-6"></div>
+    </div>
+
+    <!-- KPI CARDS -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+        <div class="glass rounded-2xl p-6 border border-emerald-500/20 hover:border-emerald-500/50 transition-all duration-300 group">
+            <div class="flex items-center justify-between mb-3">
+                <span class="text-white/40 text-xs uppercase tracking-wider font-mono">PASS RATE</span>
+                <svg class="w-6 h-6 text-emerald-400 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+            </div>
+            <div class="text-5xl font-bold text-emerald-400 mb-2">98.7%</div>
+            <div class="w-full bg-white/10 rounded-full h-1.5">
+                <div class="bg-gradient-to-r from-emerald-500 to-cyan-500 h-1.5 rounded-full" style="width: 98.7%"></div>
+            </div>
+            <p class="text-white/30 text-[10px] mt-3 font-mono">▲ +1.2% vs last month</p>
+        </div>
+        
+        <div class="glass rounded-2xl p-6 border border-amber-500/20 hover:border-amber-500/50 transition-all duration-300 group">
+            <div class="flex items-center justify-between mb-3">
+                <span class="text-white/40 text-xs uppercase tracking-wider font-mono">DEFECT ITEMS</span>
+                <svg class="w-6 h-6 text-amber-400 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                </svg>
+            </div>
+            <div class="text-5xl font-bold text-amber-400 mb-2" id="defectCount">{{ reports|length }}</div>
+            <div class="flex items-center gap-2">
+                <span class="text-red-400/80 text-xs">⚠️ ACTIVE REPORTS</span>
+                <span class="text-white/30 text-[10px]">need attention</span>
+            </div>
+        </div>
+        
+        <div class="glass rounded-2xl p-6 border border-red-500/20 hover:border-red-500/50 transition-all duration-300 group">
+            <div class="flex items-center justify-between mb-3">
+                <span class="text-white/40 text-xs uppercase tracking-wider font-mono">REJECT RATE</span>
+                <svg class="w-6 h-6 text-red-400 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"></path>
+                </svg>
+            </div>
+            <div class="text-5xl font-bold text-red-400 mb-2">1.3%</div>
+            <div class="flex items-center gap-2">
+                <span class="text-emerald-400/80 text-xs">▼ -0.4%</span>
+                <span class="text-white/30 text-[10px]">improvement</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- REPORT LIST SECTION -->
+    <div class="mt-10">
+        <div class="flex items-center gap-3 mb-6">
+            <svg class="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+            </svg>
+            <h2 class="text-2xl font-bold text-white">QC Reports</h2>
+            <span class="px-3 py-1 text-[10px] font-mono bg-emerald-500/20 text-emerald-400 rounded-full border border-emerald-500/30">
+                {{ reports|length }} TOTAL
+            </span>
+        </div>
+        
+        <div class="space-y-5">
+            {% for report in reports %}
+            {% set canCorrect = (session.role == report.target_department|lower) or 
+                                 (session.role == 'maintenance' and report.target_department == 'Maintenance') or
+                                 (session.role == 'production' and report.target_department == 'Production') or
+                                 (session.role == 'rnd' and report.target_department == 'RnD') or
+                                 (session.role == 'safety' and report.target_department == 'Safety') or
+                                 (session.role == 'support' and report.target_department == 'Support') %}
+            
+            <div class="glass rounded-xl p-6 border border-white/10 hover:border-emerald-500/30 transition-all duration-300">
+                
+                <div class="flex flex-wrap justify-between items-start gap-4 mb-5">
+                    <div class="flex flex-wrap items-center gap-3">
+                        <span class="font-mono text-emerald-400 text-sm bg-emerald-500/10 px-3 py-1 rounded-full">{{ report.ticket_code }}</span>
+                        <span class="px-3 py-1 text-[10px] font-bold rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30">
+                            {{ report.target_department }}
+                        </span>
+                        <span class="px-3 py-1 text-[10px] font-bold rounded-full 
+                            {% if report.status == 'approved' %}bg-emerald-500/20 text-emerald-400 border-emerald-500/30
+                            {% elif report.status == 'corrected' %}bg-amber-500/20 text-amber-400 border-amber-500/30
+                            {% else %}bg-red-500/20 text-red-400 border-red-500/30{% endif %}">
+                            {{ report.status|upper }}
+                        </span>
+                    </div>
+                    <button onclick="showDetailModal({{ report.id }})" 
+                            class="flex items-center gap-2 px-4 py-2 bg-white/5 hover:bg-emerald-500/20 rounded-xl transition-all duration-300 text-sm text-white/80 hover:text-emerald-400 group">
+                        <span>DETAIL & PROSES</span>
+                        <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- 3 TAHAP PROSES -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    
+                    <!-- TAHAP 1: TEMUAN QC -->
+                    <div class="bg-black/30 rounded-xl p-4 border border-white/10">
+                        <div class="flex items-center gap-2 mb-3">
+                            <div class="w-6 h-6 rounded-lg bg-emerald-500/20 flex items-center justify-center">
+                                <svg class="w-3 h-3 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                            </div>
+                            <span class="text-emerald-400 text-xs font-bold tracking-wider">TEMUAN QC</span>
+                            <span class="text-[9px] text-white/30 font-mono">PHASE 01</span>
+                        </div>
+                        <h4 class="font-semibold text-white text-sm mb-2">{{ report.issue_type }}</h4>
+                        <p class="text-white/50 text-xs line-clamp-2">{{ report.description[:100] }}{% if report.description|length > 100 %}...{% endif %}</p>
+                        <p class="text-white/30 text-[10px] mt-3 font-mono">
+                            {{ report.created_at if report.created_at else '' }}
+                        </p>
+                    </div>
+
+                    <!-- TAHAP 2: PERBAIKAN DEPARTEMEN -->
+                    <div class="bg-black/30 rounded-xl p-4 border border-white/10">
+                        <div class="flex items-center gap-2 mb-3">
+                            <div class="w-6 h-6 rounded-lg bg-amber-500/20 flex items-center justify-center">
+                                <svg class="w-3 h-3 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                                </svg>
+                            </div>
+                            <span class="text-amber-400 text-xs font-bold tracking-wider">PERBAIKAN</span>
+                            <span class="text-[9px] text-white/30 font-mono">PHASE 02</span>
+                        </div>
+                        {% if report.correction_notes %}
+                            <p class="text-white/70 text-xs line-clamp-2">{{ report.correction_notes }}</p>
+                            <p class="text-white/30 text-[10px] mt-2 font-mono">
+                                By: {{ report.corrected_by }} • {{ report.corrected_at.split()[0] if report.corrected_at else '' }}
+                            </p>
+                        {% else %}
+                            <div class="flex flex-col items-center justify-center py-2">
+                                <svg class="w-8 h-8 text-white/20 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                <p class="text-white/30 text-xs italic">Belum ada perbaikan</p>
+                            </div>
+                            {% if canCorrect and report.status == 'open' %}
+                            <div class="mt-3">
+                                <button onclick="showCorrectionModal('{{ report.id }}')" 
+                                        class="w-full py-2 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-black font-bold rounded-lg text-xs transition-all duration-300 flex items-center justify-center gap-1">
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                                    </svg>
+                                    <span>LAKUKAN PERBAIKAN</span>
+                                </button>
+                            </div>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+
+                    <!-- TAHAP 3: STATUS PENUTUPAN -->
+                    <div class="bg-black/30 rounded-xl p-4 border border-white/10">
+                        <div class="flex items-center gap-2 mb-3">
+                            <div class="w-6 h-6 rounded-lg bg-emerald-500/20 flex items-center justify-center">
+                                <svg class="w-3 h-3 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                </svg>
+                            </div>
+                            <span class="text-emerald-400 text-xs font-bold tracking-wider">PENUTUPAN</span>
+                            <span class="text-[9px] text-white/30 font-mono">PHASE 03</span>
+                        </div>
+                        {% if report.status == 'approved' %}
+                            <div class="flex items-center gap-2">
+                                <div class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
+                                <span class="text-emerald-400 text-sm font-semibold">✅ Disetujui QC</span>
+                            </div>
+                            <p class="text-white/50 text-[10px] mt-2">
+                                Approved by: {{ report.approved_by }} • {{ report.approved_at.split()[0] if report.approved_at else '' }}
+                            </p>                           
+                        {% elif report.status == 'corrected' %}
+                            <div class="flex items-center gap-2">
+                                <div class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></div>
+                                <span class="text-amber-400 text-sm font-semibold">⏳ Menunggu Approve QC</span>
+                            </div>
+                            {% if session.role == 'qc' %}
+                            <div class="mt-3">
+                                <button onclick="showApproveModal('{{ report.id }}')" 
+                                        class="w-full py-2 bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-600 hover:to-cyan-600 text-black font-bold rounded-lg text-xs transition-all duration-300 flex items-center justify-center gap-1">
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                    <span>APPROVE TIKET</span>
+                                </button>
+                            </div>
+                            {% endif %}
+                        {% else %}
+                            <div class="flex flex-col items-center justify-center py-2">
+                                <svg class="w-8 h-8 text-white/20 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                <p class="text-white/30 text-xs italic">Menunggu perbaikan</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- FOTO SECTION -->
+                {% if report.photo %}
+                <div class="mt-4">
+                    <button onclick="showPhotoModal('/uploads/{{ report.photo }}')" class="group/photo inline-block cursor-pointer">
+                        <div class="relative overflow-hidden rounded-xl max-h-48 w-auto inline-block border border-white/10 hover:border-emerald-500/50 transition-all duration-300">
+                            <img src="/uploads/{{ report.photo }}" 
+                                class="h-32 w-auto object-cover group-hover/photo:scale-105 transition-transform duration-300" 
+                                alt="Bukti Foto">
+                            <div class="absolute inset-0 bg-black/50 opacity-0 group-hover/photo:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                                <span class="text-xs text-white">Klik untuk memperbesar</span>
+                            </div>
+                        </div>
+                    </button>
+                </div>
+                {% endif %}
+
+                <!-- Timeline Indicator -->
+                <div class="mt-4 pt-3 border-t border-white/10">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <div class="flex items-center gap-1">
+                                <div class="w-1.5 h-1.5 rounded-full {% if report.status != 'open' %}bg-emerald-500{% else %}bg-white/20{% endif %}"></div>
+                                <span class="text-[9px] text-white/30">Reported</span>
+                            </div>
+                            <div class="w-8 h-px bg-white/10"></div>
+                            <div class="flex items-center gap-1">
+                                <div class="w-1.5 h-1.5 rounded-full {% if report.status == 'corrected' or report.status == 'approved' %}bg-amber-500{% else %}bg-white/20{% endif %}"></div>
+                                <span class="text-[9px] text-white/30">Corrected</span>
+                            </div>
+                            <div class="w-8 h-px bg-white/10"></div>
+                            <div class="flex items-center gap-1">
+                                <div class="w-1.5 h-1.5 rounded-full {% if report.status == 'approved' %}bg-emerald-500 animate-pulse{% else %}bg-white/20{% endif %}"></div>
+                                <span class="text-[9px] text-white/30">Approved</span>
+                            </div>
+                        </div>
+                        <span class="text-[9px] text-white/20 font-mono">{{ report.created_at.split()[0] if report.created_at else '' }}</span>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <!-- Empty State -->
+            <div class="glass rounded-xl p-16 text-center border border-white/10">
+                <div class="flex flex-col items-center gap-3">
+                    <svg class="w-16 h-16 text-white/20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                    <p class="text-white/50 text-lg">Belum ada laporan QC</p>
+                    <p class="text-white/30 text-sm">Klik tombol "Buat Laporan QC Baru" untuk memulai</p>
+                    {% if session.role == 'qc' %}
+                    <button onclick="openCreateModal()" class="mt-4 inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-600 hover:to-cyan-600 text-black font-bold rounded-xl transition-all duration-300">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                        </svg>
+                        Buat Laporan QC Baru
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- ==================== MODAL CREATE TICKET ==================== -->
+<div id="createModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 overflow-y-auto py-8">
+    <div class="bg-surface-2 rounded-2xl p-8 w-full max-w-2xl mx-4 border border-emerald-500/30 shadow-2xl max-h-[90vh] overflow-y-auto">
+        <div class="flex justify-between items-start mb-6">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-emerald-500/20 rounded-xl flex items-center justify-center">
+                    <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4v16m8-8H4"></path>
+                    </svg>
+                </div>
+                <h3 class="text-2xl font-bold text-white">Buat Laporan QC Baru</h3>
+            </div>
+            <button onclick="closeCreateModal()" class="text-white/40 hover:text-white text-2xl">✕</button>
+        </div>
+        
+        <form id="createForm" method="POST" action="/qc/ticket/create" enctype="multipart/form-data">
+            <div class="space-y-5">
+                <div>
+                    <label class="block text-white/60 text-sm mb-2">Departemen Tujuan *</label>
+                    <select name="target_department" required class="w-full bg-black/20 border border-white/10 rounded-xl px-5 py-3 text-white focus:border-emerald-500 outline-none transition-all">
+                        <option value="">Pilih Departemen</option>
+                        <option value="Maintenance">🔧 Maintenance</option>
+                        <option value="Production">🏭 Production</option>
+                        <option value="RnD">🔬 R&D Center</option>
+                        <option value="Safety">🛡️ Safety</option>
+                        <option value="Support">🛠️ Support Production</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-white/60 text-sm mb-2">Jenis Issue *</label>
+                    <select name="issue_type" required class="w-full bg-black/20 border border-white/10 rounded-xl px-5 py-3 text-white focus:border-emerald-500 outline-none transition-all">
+                        <option value="">Pilih Jenis Issue</option>
+                        <option value="Kualitas Produk">📦 Kualitas Produk</option>
+                        <option value="Kemasan Rusak">📦 Kemasan Rusak</option>
+                        <option value="Dimensi Tidak Sesuai">📐 Dimensi Tidak Sesuai</option>
+                        <option value="Warna Tidak Sesuai">🎨 Warna Tidak Sesuai</option>
+                        <option value="Material Defect">⚙️ Material Defect</option>
+                        <option value="Finishing Issue">🔧 Finishing Issue</option>
+                        <option value="Label/Spec Error">🏷️ Label/Spec Error</option>
+                        <option value="Lainnya">📝 Lainnya</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-white/60 text-sm mb-2">Deskripsi Lengkap *</label>
+                    <textarea name="description" rows="4" required class="w-full bg-black/20 border border-white/10 rounded-xl px-5 py-3 text-white focus:border-emerald-500 outline-none transition-all resize-none" placeholder="Jelaskan temuan defect secara detail..."></textarea>
+                </div>
+                
+                <div>
+                    <label class="block text-white/60 text-sm mb-2">Foto Bukti (Opsional)</label>
+                    <div class="border-2 border-dashed border-white/20 rounded-xl p-6 text-center hover:border-emerald-500/50 transition-all duration-300 cursor-pointer" onclick="document.getElementById('createPhotoInput').click()">
+                        <input type="file" name="photo" id="createPhotoInput" accept="image/*" class="hidden" onchange="previewCreateImage(this)">
+                        <svg class="w-12 h-12 text-white/30 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                        </svg>
+                        <p class="text-white/40 text-sm">Klik untuk upload foto</p>
+                        <p class="text-white/20 text-xs mt-1">PNG, JPG, JPEG, GIF, WEBP</p>
+                    </div>
+                    <div id="createImagePreview" class="mt-3 hidden">
+                        <img id="createPreviewImg" class="h-32 rounded-xl border border-emerald-500/30">
+                        <button type="button" onclick="removeCreateImage()" class="text-red-400 text-xs mt-1">Hapus</button>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-white/60 text-xs mb-1">Nama QC</label>
+                        <input type="text" name="qc_name" value="{{ session.username }}" readonly class="w-full bg-black/20 border border-white/10 rounded-xl px-5 py-3 text-white/70 cursor-not-allowed">
+                    </div>
+                    <div>
+                        <label class="block text-white/60 text-xs mb-1">NIK QC *</label>
+                        <input type="text" name="qc_nik" required class="w-full bg-black/20 border border-white/10 rounded-xl px-5 py-3 text-white focus:border-emerald-500 outline-none transition-all" placeholder="Masukkan NIK Anda">
+                    </div>
+                </div>
+                
+                <div class="flex gap-3 pt-4">
+                    <button type="button" onclick="closeCreateModal()" class="flex-1 py-3 bg-white/10 hover:bg-white/20 rounded-xl text-white transition-all">Batal</button>
+                    <button type="submit" class="flex-1 py-3 bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-600 hover:to-cyan-600 text-black font-bold rounded-xl transition-all">BUAT LAPORAN</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ==================== MODAL DETAIL TIKET ==================== -->
+<div id="detailModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 overflow-y-auto py-8">
+    <div class="bg-surface-2 rounded-2xl p-8 w-full max-w-2xl mx-4 border border-emerald-500/30 shadow-2xl max-h-[90vh] overflow-y-auto">
+        <div class="flex justify-between items-start mb-6">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-emerald-500/20 rounded-xl flex items-center justify-center">
+                    <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                </div>
+                <h3 class="text-2xl font-bold text-white" id="detailTicketCode">-</h3>
+            </div>
+            <button onclick="closeDetailModal()" class="text-white/40 hover:text-white text-2xl">✕</button>
+        </div>
+        <div id="detailContent" class="space-y-4"></div>
+        <div class="mt-6 flex justify-end">
+            <button onclick="closeDetailModal()" class="px-6 py-2 bg-white/10 hover:bg-white/20 rounded-xl text-white transition-all">Tutup</button>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== MODAL PERBAIKAN ==================== -->
+<div id="correctionModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50">
+    <div class="bg-surface-2 rounded-2xl p-8 w-full max-w-md mx-4 border border-amber-500/30 shadow-2xl">
+        <div class="flex items-center gap-3 mb-6">
+            <div class="w-10 h-10 bg-amber-500/20 rounded-xl flex items-center justify-center">
+                <svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                </svg>
+            </div>
+            <h3 class="text-2xl font-bold text-white">Form Perbaikan</h3>
+        </div>
+        <form id="correctionForm" method="POST">
+            <div class="space-y-5">
+                <div>
+                    <label class="block text-white/60 text-sm mb-2">Nama Petugas</label>
+                    <input type="text" name="corrected_by" value="{{ session.username }}" readonly class="w-full bg-black/20 border border-white/10 rounded-xl px-5 py-3 text-white/70 cursor-not-allowed">
+                </div>
+                <div>
+                    <label class="block text-white/60 text-sm mb-2">NIK Petugas</label>
+                    <input type="text" name="corrected_by_nik" id="nikInput" required class="w-full bg-black/20 border border-white/10 rounded-xl px-5 py-3 text-white focus:border-amber-500 outline-none transition-all" placeholder="Masukkan NIK Anda">
+                </div>
+                <div>
+                    <label class="block text-white/60 text-sm mb-2">Keterangan Perbaikan</label>
+                    <textarea name="correction_notes" id="correctionNotes" rows="5" required class="w-full bg-black/20 border border-white/10 rounded-xl px-5 py-3 text-white focus:border-amber-500 outline-none transition-all resize-none" placeholder="Jelaskan langkah perbaikan yang sudah dilakukan..."></textarea>
+                </div>
+                <div class="flex gap-3 pt-3">
+                    <button type="button" onclick="closeCorrectionModal()" class="flex-1 py-3 bg-white/10 hover:bg-white/20 rounded-xl text-white transition-all">Batal</button>
+                    <button type="submit" class="flex-1 py-3 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-black font-bold rounded-xl transition-all">KIRIM PERBAIKAN</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ==================== MODAL APPROVE ==================== -->
+<div id="approveModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50">
+    <div class="bg-surface-2 rounded-2xl p-8 w-full max-w-md mx-4 border border-emerald-500/30 shadow-2xl">
+        <div class="flex items-center gap-3 mb-6">
+            <div class="w-10 h-10 bg-emerald-500/20 rounded-xl flex items-center justify-center">
+                <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                </svg>
+            </div>
+            <h3 class="text-2xl font-bold text-white">Approve Tiket</h3>
+        </div>
+        <form id="approveForm" method="POST">
+            <div class="space-y-5">
+                <div>
+                    <label class="block text-white/60 text-sm mb-2">Nama QC</label>
+                    <input type="text" name="approved_by" value="{{ session.username }}" readonly class="w-full bg-black/20 border border-white/10 rounded-xl px-5 py-3 text-white/70 cursor-not-allowed">
+                </div>
+                <div>
+                    <label class="block text-white/60 text-sm mb-2">NIK QC</label>
+                    <input type="text" name="qc_nik" id="qcNikInput" required class="w-full bg-black/20 border border-white/10 rounded-xl px-5 py-3 text-white focus:border-emerald-500 outline-none transition-all" placeholder="Masukkan NIK Anda">
+                </div>
+                <div>
+                    <label class="block text-white/60 text-sm mb-2">Catatan Approve</label>
+                    <textarea name="approval_notes" id="approvalNotes" rows="3" class="w-full bg-black/20 border border-white/10 rounded-xl px-5 py-3 text-white focus:border-emerald-500 outline-none transition-all resize-none" placeholder="Catatan approve (opsional)..."></textarea>
+                </div>
+                <div class="flex gap-3 pt-3">
+                    <button type="button" onclick="closeApproveModal()" class="flex-1 py-3 bg-white/10 hover:bg-white/20 rounded-xl text-white transition-all">Batal</button>
+                    <button type="submit" class="flex-1 py-3 bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-600 hover:to-cyan-600 text-black font-bold rounded-xl transition-all">APPROVE</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ==================== MODAL FOTO ==================== -->
+<div id="photoModal" class="hidden fixed inset-0 bg-black/90 backdrop-blur-sm flex items-center justify-center z-50">
+    <div class="relative max-w-4xl mx-4">
+        <button onclick="closePhotoModal()" class="absolute -top-12 right-0 text-white/60 hover:text-white text-2xl">✕</button>
+        <img id="photoModalImage" src="" class="max-w-full max-h-[85vh] rounded-2xl shadow-2xl">
+    </div>
+end of text. Please continue to complete the code. Do not stop. Continue writing from where you left off.```html
+    </div>
+</div>
+
+<style>
+.glass {
+    background: rgba(13, 19, 33, 0.6);
+    backdrop-filter: blur(10px);
+}
+.gradient-text {
+    background: linear-gradient(135deg, #10b981, #06b6d4);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+.line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+</style>
+
+<script>
+
+// Data reports dari server (sudah dalam bentuk JSON serializable)
+const reportsData = {{ reports | tojson | safe }};
+
+// Debug: cek apakah data sudah benar
+console.log('Reports data loaded:', reportsData.length, 'reports');
+
+// ==================== CREATE MODAL ====================
+function openCreateModal() {
+    document.getElementById('createModal').classList.remove('hidden');
+}
+
+function closeCreateModal() {
+    document.getElementById('createModal').classList.add('hidden');
+    document.getElementById('createForm').reset();
+    removeCreateImage();
+}
+
+function previewCreateImage(input) {
+    const preview = document.getElementById('createImagePreview');
+    const previewImg = document.getElementById('createPreviewImg');
+    
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            previewImg.src = e.target.result;
+            preview.classList.remove('hidden');
+        }
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+function removeCreateImage() {
+    document.getElementById('createPhotoInput').value = '';
+    document.getElementById('createImagePreview').classList.add('hidden');
+    document.getElementById('createPreviewImg').src = '';
+}
+
+// Handle create form submission via AJAX (biar tidak reload halaman)
+document.getElementById('createForm')?.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const formData = new FormData(this);
+    
+    try {
+        const response = await fetch('/qc/ticket/create', {
+            method: 'POST',
+            body: formData
+        });
+        const result = await response.json();
+        
+        if (result.success) {
+            // Tampilkan notifikasi sukses
+            const toast = document.createElement('div');
+            toast.className = 'fixed top-20 right-6 bg-emerald-500/20 border border-emerald-500/50 text-emerald-400 text-sm px-4 py-3 rounded-lg backdrop-blur z-50';
+            toast.innerHTML = `✅ ${result.message}`;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+            
+            // Reload halaman setelah 1 detik
+            setTimeout(() => location.reload(), 1000);
+        } else {
+            alert('Error: ' + result.message);
+        }
+    } catch (error) {
+        alert('Terjadi kesalahan: ' + error.message);
+    }
+});
+
+// ==================== DETAIL MODAL ====================
+function showDetailModal(reportId) {
+    const report = reportsData.find(r => r.id == reportId);
+    if (!report) {
+        console.error('Report not found:', reportId);
+        return;
+    }
+    
+    document.getElementById('detailTicketCode').innerHTML = report.ticket_code;
+    
+    const content = `
+        <div class="bg-black/30 rounded-xl p-4">
+            <div class="flex items-center gap-2 mb-3">
+                <span class="text-emerald-400 text-xs font-bold">📋 INFORMASI TIKET</span>
+            </div>
+            <div class="space-y-2">
+                <div class="flex justify-between">
+                    <span class="text-white/50 text-xs">Target Departemen</span>
+                    <span class="text-white text-xs font-mono">${escapeHtml(report.target_department)}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-white/50 text-xs">Status</span>
+                    <span class="text-xs px-2 py-0.5 rounded-full ${report.status === 'approved' ? 'bg-emerald-500/20 text-emerald-400' : report.status === 'corrected' ? 'bg-amber-500/20 text-amber-400' : 'bg-red-500/20 text-red-400'}">${report.status.toUpperCase()}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-white/50 text-xs">Dibuat</span>
+                    <span class="text-white/40 text-xs">${report.created_at || '-'}</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="bg-black/30 rounded-xl p-4">
+            <div class="flex items-center gap-2 mb-3">
+                <span class="text-emerald-400 text-xs font-bold">🔍 TEMUAN QC</span>
+            </div>
+            <p class="text-white font-semibold text-sm mb-2">${escapeHtml(report.issue_type)}</p>
+            <p class="text-white/70 text-sm">${escapeHtml(report.description)}</p>
+            <p class="text-white/30 text-[10px] mt-3">Oleh: ${escapeHtml(report.qc_name)} (${escapeHtml(report.qc_nik)})</p>
+        </div>
+        
+        ${report.correction_notes ? `
+        <div class="bg-black/30 rounded-xl p-4">
+            <div class="flex items-center gap-2 mb-3">
+                <span class="text-amber-400 text-xs font-bold">🔧 PERBAIKAN</span>
+            </div>
+            <p class="text-white/70 text-sm">${escapeHtml(report.correction_notes)}</p>
+            <p class="text-white/30 text-[10px] mt-3">Oleh: ${escapeHtml(report.corrected_by)} (${escapeHtml(report.corrected_by_nik)}) • ${report.corrected_at || '-'}</p>
+        </div>
+        ` : ''}
+        
+        ${report.approval_notes ? `
+        <div class="bg-black/30 rounded-xl p-4">
+            <div class="flex items-center gap-2 mb-3">
+                <span class="text-emerald-400 text-xs font-bold">✅ APPROVAL</span>
+            </div>
+            <p class="text-white/70 text-sm">${escapeHtml(report.approval_notes)}</p>
+            <p class="text-white/30 text-[10px] mt-3">Oleh: ${escapeHtml(report.approved_by)} • ${report.approved_at || '-'}</p>
+        </div>
+        ` : ''}
+    `;
+    
+    document.getElementById('detailContent').innerHTML = content;
+    document.getElementById('detailModal').classList.remove('hidden');
+}
+
+function escapeHtml(text) {
+    if (!text) return '';
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}   
+
+function closeDetailModal() {
+    document.getElementById('detailModal').classList.add('hidden');
+}
+
+// ==================== CORRECTION MODAL ====================
+let currentReportId = null;
+
+function showCorrectionModal(reportId) {
+    currentReportId = reportId;
+    const form = document.getElementById('correctionForm');
+    form.action = `/qc/ticket/${reportId}/correct`;
+    document.getElementById('correctionModal').classList.remove('hidden');
+}
+
+function closeCorrectionModal() {
+    document.getElementById('correctionModal').classList.add('hidden');
+    document.getElementById('nikInput').value = '';
+    document.getElementById('correctionNotes').value = '';
+}
+
+// Handle correction form submission
+document.getElementById('correctionForm')?.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const formData = new FormData(this);
+    
+    try {
+        const response = await fetch(this.action, {
+            method: 'POST',
+            body: formData
+        });
+        const result = await response.json();
+        
+        if (result.success) {
+            const toast = document.createElement('div');
+            toast.className = 'fixed top-20 right-6 bg-emerald-500/20 border border-emerald-500/50 text-emerald-400 text-sm px-4 py-3 rounded-lg backdrop-blur z-50';
+            toast.innerHTML = `✅ ${result.message}`;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+            setTimeout(() => location.reload(), 1000);
+        } else {
+            alert('Error: ' + result.message);
+        }
+    } catch (error) {
+        alert('Terjadi kesalahan: ' + error.message);
+    }
+});
+
+// ==================== APPROVE MODAL ====================
+function showApproveModal(reportId) {
+    currentReportId = reportId;
+    const form = document.getElementById('approveForm');
+    form.action = `/qc/ticket/${reportId}/approve`;
+    document.getElementById('approveModal').classList.remove('hidden');
+}
+
+function closeApproveModal() {
+    document.getElementById('approveModal').classList.add('hidden');
+    document.getElementById('qcNikInput').value = '';
+    document.getElementById('approvalNotes').value = '';
+}
+
+// Handle approve form submission
+document.getElementById('approveForm')?.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const formData = new FormData(this);
+    
+    try {
+        const response = await fetch(this.action, {
+            method: 'POST',
+            body: formData
+        });
+        const result = await response.json();
+        
+        if (result.success) {
+            const toast = document.createElement('div');
+            toast.className = 'fixed top-20 right-6 bg-emerald-500/20 border border-emerald-500/50 text-emerald-400 text-sm px-4 py-3 rounded-lg backdrop-blur z-50';
+            toast.innerHTML = `✅ ${result.message}`;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+            setTimeout(() => location.reload(), 1000);
+        } else {
+            alert('Error: ' + result.message);
+        }
+    } catch (error) {
+        alert('Terjadi kesalahan: ' + error.message);
+    }
+});
+
+// ==================== PHOTO MODAL ====================
+function showPhotoModal(src) {
+    document.getElementById('photoModalImage').src = src;
+    document.getElementById('photoModal').classList.remove('hidden');
+}
+
+function closePhotoModal() {
+    document.getElementById('photoModal').classList.add('hidden');
+}
+
+// ==================== CLOSE MODALS WITH ESCAPE KEY ====================
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        closeCreateModal();
+        closeDetailModal();
+        closeCorrectionModal();
+        closeApproveModal();
+        closePhotoModal();
+    }
+});
+
+// ==================== SOCKET.IO REAL-TIME UPDATE ====================
+const socket = io();
+
+socket.on('new_qc_report', function(data) {
+    const defectCount = document.getElementById('defectCount');
+    if (defectCount) {
+        let current = parseInt(defectCount.innerText) || 0;
+        defectCount.innerText = current + 1;
+    }
+    
+    // Tampilkan notifikasi real-time
+    const toast = document.createElement('div');
+    toast.className = 'fixed bottom-4 right-4 bg-emerald-500/20 border border-emerald-500/50 text-emerald-400 text-xs px-3 py-2 rounded-lg backdrop-blur z-50 animate-pulse';
+    toast.innerHTML = `📋 Laporan QC baru: ${data.ticket_code} - ${data.target_department}`;
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 5000);
+});
+
+// Update defect count setiap 30 detik (fallback)
+setInterval(async () => {
+    try {
+        const response = await fetch('/qc/count');
+        const data = await response.json();
+        if (data.count !== undefined) {
+            document.getElementById('defectCount').innerText = data.count;
+        }
+    } catch(e) {
+        console.log('Count update failed');
+    }
+}, 30000);
+</script>
+{% endblock %}

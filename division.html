@@ -1,0 +1,565 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Support Center{% endblock %}
+
+{% block content %}
+<div class="p-8">
+    <!-- HEADER INDUSTRIAL NEON -->
+    <div class="mb-10">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center gap-4">
+                <div class="w-14 h-14 bg-gradient-to-br from-emerald-500 to-cyan-500 rounded-2xl flex items-center justify-center text-3xl shadow-lg shadow-emerald-500/25">
+                    🚦
+                </div>
+                <div>
+                    <h1 class="text-4xl font-bold gradient-text">Support Center</h1>
+                    <p class="text-white/50 text-sm mt-1">Real-time division status & performance monitoring</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <div class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
+                <span class="text-xs text-white/40">LIVE MONITORING</span>
+            </div>
+        </div>
+        <div class="h-px bg-gradient-to-r from-emerald-500/30 via-transparent to-transparent mt-6"></div>
+    </div>
+    
+    <!-- DIVISION GRID MODERN WITH ANDON LIGHTS -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
+        {% for div in divisions %}
+        <a href="/division/{{ div.id }}" 
+           id="card-{{ div.id }}"
+           class="group relative overflow-hidden bg-gradient-to-br from-surface-2 to-surface-1 rounded-2xl border transition-all duration-300 hover:scale-105 cursor-pointer
+                  {% if div.current_status == 'red' %}border-red-500/50 shadow-lg shadow-red-500/20
+                  {% elif div.current_status == 'yellow' %}border-yellow-500/50 shadow-lg shadow-yellow-500/20
+                  {% else %}border-white/10 hover:border-emerald-500/50{% endif %}">
+            
+            <!-- Background Industrial Grid -->
+            <div class="absolute inset-0 opacity-5 bg-[linear-gradient(45deg,#10b981_1px,transparent_1px),linear-gradient(-45deg,#10b981_1px,transparent_1px)] bg-[size:20px_20px]"></div>
+            
+            <!-- Glow Effect on Hover -->
+            <div class="absolute inset-0 bg-gradient-to-br from-emerald-500/0 to-cyan-500/0 group-hover:from-emerald-500/10 group-hover:to-cyan-500/10 transition-all duration-500"></div>
+            
+            <div class="relative p-6">
+                <!-- Header: Icon + Badge -->
+                <div class="flex justify-between items-start mb-4">
+                    <div class="text-6xl group-hover:scale-110 transition-transform duration-300">
+                        {{ div.icon }}
+                    </div>
+                    
+                    <!-- NEW Badge -->
+                    <div id="badge-{{ div.id }}" class="hidden">
+                        <span class="relative flex h-3 w-3">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
+                        </span>
+                    </div>
+                </div>
+                
+                <!-- Division Name -->
+                <h3 class="text-xl font-bold text-white mb-4">{{ div.name }}</h3>
+                
+                <!-- ANDON LIGHTS - INDUSTRIAL STYLE (tanpa label NORMAL/WARNING/ALERT) -->
+                <div class="space-y-3">
+                    <!-- Green Light -->
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <div id="light-green-{{ div.id }}" 
+                                 class="w-4 h-4 rounded-full transition-all duration-300
+                                        {% if div.current_status == 'green' %}bg-emerald-400 shadow-[0_0_12px_#10b981] animate-pulse
+                                        {% else %}bg-emerald-900/40{% endif %}">
+                            </div>
+                            <span class="text-xs text-white/40">Operational</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Yellow Light -->
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <div id="light-yellow-{{ div.id }}" 
+                                 class="w-4 h-4 rounded-full transition-all duration-300
+                                        {% if div.current_status == 'yellow' %}bg-yellow-400 shadow-[0_0_12px_#eab308] animate-pulse
+                                        {% else %}bg-yellow-900/40{% endif %}">
+                            </div>
+                            <span class="text-xs text-white/40">Attention</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Red Light -->
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <div id="light-red-{{ div.id }}" 
+                                 class="w-4 h-4 rounded-full transition-all duration-300
+                                        {% if div.current_status == 'red' %}bg-red-500 shadow-[0_0_12px_#ef4444] animate-[blink-red_0.8s_ease-in-out_infinite]
+                                        {% else %}bg-red-900/40{% endif %}">
+                            </div>
+                            <span class="text-xs text-white/40">Critical</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Status Label (hanya status, tanpa deskripsi tambahan) -->
+                <div class="mt-4 pt-3 border-t border-white/10">
+                    <div class="flex justify-between items-center">
+                        <span class="text-[10px] uppercase tracking-wider text-white/30">Andon Status</span>
+                        <span class="text-xs font-medium 
+                            {% if div.current_status == 'red' %}text-red-400
+                             {% elif div.current_status == 'yellow' %}text-yellow-400
+                             {% else %}text-emerald-400{% endif %}">
+                            {{ div.current_status|upper }}
+                        </span>
+                    </div>
+                </div>
+                
+                <!-- Access Arrow -->
+                <div class="mt-4 flex justify-end">
+                    <div class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center group-hover:bg-emerald-500/20 transition-all">
+                        <span class="text-emerald-400 group-hover:translate-x-1 transition-transform">→</span>
+                    </div>
+                </div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    
+    <!-- EXECUTIVE COMMAND CENTER - CYBER NEON WITH PARTICLE EFFECT -->
+    {% if session.role == 'top_management' or session.username == 'executive' %}
+    <div class="mt-12 relative group/card">
+        
+        <!-- Particle Canvas Container -->
+        <canvas id="particleCanvas" class="absolute inset-0 w-full h-full rounded-2xl pointer-events-none z-0"></canvas>
+        
+        <!-- Animated Border Glow -->
+        <div class="absolute -inset-0.5 bg-gradient-to-r from-amber-500 via-orange-500 to-red-500 rounded-2xl blur-md opacity-40 group-hover/card:opacity-100 transition-all duration-700"></div>
+        <div class="absolute -inset-0.5 bg-gradient-to-r from-amber-500 via-orange-500 to-red-500 rounded-2xl blur-xl opacity-0 group-hover/card:opacity-60 transition-all duration-700"></div>
+        
+        <!-- Main Card -->
+        <div class="relative overflow-hidden bg-gradient-to-br from-amber-900/15 via-black/40 to-orange-900/15 rounded-2xl border border-amber-500/40 backdrop-blur-sm transition-all duration-500 group-hover/card:scale-[1.02] group-hover/card:shadow-2xl group-hover/card:shadow-amber-500/25">
+            
+            <!-- Cyber Grid Background -->
+            <div class="absolute inset-0 opacity-10">
+                <div class="absolute inset-0 bg-[linear-gradient(90deg,#fbbf24_1px,transparent_1px),linear-gradient(0deg,#fbbf24_1px,transparent_1px)] bg-[size:40px_40px]"></div>
+            </div>
+            
+            <!-- Diagonal Scan Line -->
+            <div class="absolute top-0 left-0 w-full h-0.5 bg-gradient-to-r from-transparent via-amber-500 to-transparent animate-scan"></div>
+            
+            <!-- Hover Glow Effect -->
+            <div class="absolute -inset-1/2 w-48 h-48 bg-amber-500/10 rounded-full blur-3xl opacity-0 group-hover/card:opacity-100 transition-opacity duration-700 transform -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2"></div>
+            
+            <!-- Corner Decorations -->
+            <div class="absolute -top-1 -left-1 w-16 h-16 border-t-2 border-l-2 border-amber-500/60 rounded-tl-xl group-hover/card:w-20 group-hover/card:h-20 transition-all duration-300"></div>
+            <div class="absolute -top-1 -right-1 w-16 h-16 border-t-2 border-r-2 border-amber-500/60 rounded-tr-xl group-hover/card:w-20 group-hover/card:h-20 transition-all duration-300"></div>
+            <div class="absolute -bottom-1 -left-1 w-16 h-16 border-b-2 border-l-2 border-amber-500/60 rounded-bl-xl group-hover/card:w-20 group-hover/card:h-20 transition-all duration-300"></div>
+            <div class="absolute -bottom-1 -right-1 w-16 h-16 border-b-2 border-r-2 border-amber-500/60 rounded-br-xl group-hover/card:w-20 group-hover/card:h-20 transition-all duration-300"></div>
+            
+            <a href="/executive" class="relative block p-8">
+                <!-- Top Section -->
+                <div class="flex items-center justify-between flex-wrap gap-6">
+                    
+                    <!-- Left Section - Icon & Title -->
+                    <div class="flex items-center gap-6 z-10 relative">
+                        <!-- Icon with Pulse Ring -->
+                        <div class="relative">
+                            <div class="absolute inset-0 bg-amber-500 rounded-2xl blur-xl opacity-50 group-hover/card:opacity-100 transition-opacity duration-300 animate-pulse"></div>
+                            <div class="relative w-20 h-20 bg-gradient-to-br from-amber-500 to-orange-600 rounded-2xl flex items-center justify-center text-4xl shadow-lg shadow-amber-500/30 group-hover/card:scale-110 group-hover/card:rotate-3 transition-all duration-500">
+                                👔
+                            </div>
+                            <!-- Outer Ring -->
+                            <div class="absolute -inset-1 rounded-2xl border border-amber-500/30 opacity-0 group-hover/card:opacity-100 group-hover/card:scale-125 transition-all duration-500"></div>
+                        </div>
+                        
+                        <div>
+                            <!-- Glitch Text Effect -->
+                            <div class="relative">
+                                <h3 class="text-3xl font-bold bg-gradient-to-r from-amber-400 via-orange-400 to-red-400 bg-clip-text text-transparent relative z-10">
+                                    Executive Command Center
+                                </h3>
+                                <!-- Glitch Shadow -->
+                                <h3 class="absolute top-0 left-0.5 text-3xl font-bold text-amber-500/30 blur-[1px] select-none">
+                                    Executive Command Center
+                                </h3>
+                            </div>
+                            
+                            <div class="flex items-center gap-3 mt-2">
+                                <p class="text-white/60 text-sm">Cross-division analytics & strategic insights</p>
+                                <!-- Live Badge -->
+                                <div class="relative flex items-center gap-1.5 px-2 py-0.5 bg-emerald-500/20 rounded-full border border-emerald-500/30">
+                                    <span class="relative flex h-1.5 w-1.5">
+                                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                                        <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
+                                    </span>
+                                    <span class="text-[9px] text-emerald-400 font-mono">LIVE</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Right Section - Stats Preview -->
+                    <div class="flex items-center gap-6 z-10 relative">
+                        <!-- Stats Cards -->
+                        <div class="hidden lg:flex items-center gap-3">
+                            <div class="relative group/stats">
+                                <div class="px-4 py-2.5 bg-black/40 rounded-xl border border-white/10 hover:border-amber-500/50 transition-all duration-300">
+                                    <div class="text-xs text-white/40">OEE GLOBAL</div>
+                                    <div class="text-xl font-bold text-amber-400 flex items-center gap-1">
+                                        87.4%
+                                        <svg class="w-3 h-3 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="relative group/stats">
+                                <div class="px-4 py-2.5 bg-black/40 rounded-xl border border-white/10 hover:border-amber-500/50 transition-all duration-300">
+                                    <div class="text-xs text-white/40">CRITICAL</div>
+                                    <div class="text-xl font-bold text-red-400 flex items-center gap-1">
+                                        3
+                                        <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="relative group/stats">
+                                <div class="px-4 py-2.5 bg-black/40 rounded-xl border border-white/10 hover:border-amber-500/50 transition-all duration-300">
+                                    <div class="text-xs text-white/40">RESOLVED</div>
+                                    <div class="text-xl font-bold text-emerald-400">94%</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Access Badge -->
+                        <div class="text-right">
+                            <div class="flex items-center gap-2 justify-end">
+                                <svg class="w-3 h-3 text-amber-500" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/>
+                                </svg>
+                                <span class="text-xs text-white/40 uppercase tracking-wider">Restricted</span>
+                                <span class="px-2 py-0.5 text-[10px] font-bold bg-gradient-to-r from-amber-500/30 to-orange-500/30 text-amber-400 rounded-full border border-amber-500/30">
+                                    TOP MGMT
+                                </span>
+                            </div>
+                            <div class="text-sm text-amber-400/80 mt-1 font-mono">◉ Executive Privilege</div>
+                        </div>
+                        
+                        <!-- Animated Arrow Button -->
+                        <div class="relative">
+                            <div class="absolute inset-0 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 blur-md opacity-0 group-hover/card:opacity-50 transition-all duration-500"></div>
+                            <div class="relative w-14 h-14 rounded-full bg-gradient-to-br from-amber-500/20 to-orange-500/20 flex items-center justify-center group-hover/card:scale-110 group-hover/card:bg-amber-500/30 transition-all duration-500 border border-amber-500/40 overflow-hidden">
+                                <div class="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover/card:translate-x-full transition-transform duration-700"></div>
+                                <span class="text-3xl text-amber-400 group-hover/card:translate-x-1 group-hover/card:scale-110 transition-all duration-300 relative z-10">→</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Separator with Glow -->
+                <div class="relative my-6">
+                    <div class="w-full h-px bg-gradient-to-r from-transparent via-amber-500/50 to-transparent"></div>
+                    <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-amber-500/20 border border-amber-500/50"></div>
+                </div>
+                
+                <!-- Bottom Stats Bar - Balanced Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <!-- Stat 1 -->
+                    <div class="flex items-center gap-3 px-4 py-3 rounded-xl bg-black/20 border border-white/5 hover:border-amber-500/30 transition-all duration-300 group/stat">
+                        <div class="w-8 h-8 rounded-lg bg-amber-500/10 flex items-center justify-center">
+                            <span class="text-lg">🏭</span>
+                        </div>
+                        <div>
+                            <div class="text-xs text-white/40">Active Divisions</div>
+                            <div class="text-base font-bold text-white">5</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Stat 2 -->
+                    <div class="flex items-center gap-3 px-4 py-3 rounded-xl bg-black/20 border border-white/5 hover:border-amber-500/30 transition-all duration-300 group/stat">
+                        <div class="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center">
+                            <span class="text-lg">🟢</span>
+                        </div>
+                        <div>
+                            <div class="text-xs text-white/40">System Uptime</div>
+                            <div class="text-base font-bold text-emerald-400">99.97%</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Stat 3 -->
+                    <div class="flex items-center gap-3 px-4 py-3 rounded-xl bg-black/20 border border-white/5 hover:border-amber-500/30 transition-all duration-300 group/stat">
+                        <div class="w-8 h-8 rounded-lg bg-purple-500/10 flex items-center justify-center">
+                            <span class="text-lg">🤖</span>
+                        </div>
+                        <div>
+                            <div class="text-xs text-white/40">AI Analytics</div>
+                            <div class="text-base font-bold text-purple-400">Predictive</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Stat 4 -->
+                    <div class="flex items-center gap-3 px-4 py-3 rounded-xl bg-black/20 border border-white/5 hover:border-amber-500/30 transition-all duration-300 group/stat">
+                        <div class="w-8 h-8 rounded-lg bg-blue-500/10 flex items-center justify-center">
+                            <span class="text-lg">⚡</span>
+                        </div>
+                        <div>
+                            <div class="text-xs text-white/40">Real-time</div>
+                            <div class="text-base font-bold text-blue-400">Instant Sync</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Version Footer -->
+                <div class="mt-4 text-right">
+                    <div class="text-[10px] text-white/30 font-mono tracking-wider">
+                        SECURE CONNECTION • NEURAL ENGINE v2.4.0
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Particle Effect Script -->
+    <script>
+    (function() {
+        const card = document.querySelector('.group\\/card');
+        if (!card) return;
+        
+        // Create canvas element
+        const canvas = document.createElement('canvas');
+        canvas.id = 'particleCanvas';
+        canvas.style.position = 'absolute';
+        canvas.style.inset = '0';
+        canvas.style.width = '100%';
+        canvas.style.height = '100%';
+        canvas.style.borderRadius = '1rem';
+        canvas.style.pointerEvents = 'none';
+        canvas.style.zIndex = '0';
+        canvas.style.opacity = '0';
+        canvas.style.transition = 'opacity 0.5s ease';
+        
+        card.insertBefore(canvas, card.firstChild);
+        
+        // Particle system
+        let particles = [];
+        let ctx = canvas.getContext('2d');
+        let animationId = null;
+        let isHovering = false;
+        let resizeObserver = null;
+        
+        function resizeCanvas() {
+            const rect = card.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+            canvas.style.width = rect.width + 'px';
+            canvas.style.height = rect.height + 'px';
+        }
+        
+        function initParticles() {
+            const width = canvas.width;
+            const height = canvas.height;
+            const particleCount = Math.min(80, Math.floor(width * height / 8000));
+            
+            particles = [];
+            for (let i = 0; i < particleCount; i++) {
+                particles.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    radius: Math.random() * 2 + 1,
+                    alpha: Math.random() * 0.3 + 0.1,
+                    speedX: (Math.random() - 0.5) * 0.3,
+                    speedY: (Math.random() - 0.5) * 0.2,
+                    color: `hsl(${35 + Math.random() * 20}, 80%, 55%)`
+                });
+            }
+        }
+        
+        function drawParticles() {
+            if (!ctx || !canvas.width || !canvas.height) return;
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            particles.forEach(p => {
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = p.alpha * (isHovering ? 1.5 : 0.5);
+                ctx.fill();
+                
+                // Update position
+                p.x += p.speedX;
+                p.y += p.speedY;
+                
+                // Wrap around
+                if (p.x < 0) p.x = canvas.width;
+                if (p.x > canvas.width) p.x = 0;
+                if (p.y < 0) p.y = canvas.height;
+                if (p.y > canvas.height) p.y = 0;
+            });
+            
+            animationId = requestAnimationFrame(drawParticles);
+        }
+        
+        function startParticles() {
+            if (animationId) return;
+            resizeCanvas();
+            initParticles();
+            drawParticles();
+        }
+        
+        function stopParticles() {
+            if (animationId) {
+                cancelAnimationFrame(animationId);
+                animationId = null;
+            }
+            if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+        
+        // Handle hover
+        card.addEventListener('mouseenter', () => {
+            isHovering = true;
+            canvas.style.opacity = '1';
+            startParticles();
+        });
+        
+        card.addEventListener('mouseleave', () => {
+            isHovering = false;
+            canvas.style.opacity = '0';
+            setTimeout(() => {
+                if (!isHovering) stopParticles();
+            }, 500);
+        });
+        
+        // Handle resize
+        if (typeof ResizeObserver !== 'undefined') {
+            resizeObserver = new ResizeObserver(() => {
+                if (isHovering) {
+                    resizeCanvas();
+                    initParticles();
+                }
+            });
+            resizeObserver.observe(card);
+        }
+        
+        window.addEventListener('resize', () => {
+            if (isHovering) {
+                resizeCanvas();
+                initParticles();
+            }
+        });
+    })();
+    </script>
+
+    <style>
+    @keyframes scan {
+        0% { transform: translateX(-100%); }
+        100% { transform: translateX(100%); }
+    }
+    .animate-scan {
+        animation: scan 3s ease-in-out infinite;
+    }
+    .group\/card:hover .shadow-amber-500\/25 {
+        --tw-shadow-color: rgba(245, 158, 11, 0.25);
+    }
+    @keyframes blink-red {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.5; transform: scale(0.8); }
+    }
+    .gradient-text {
+        background: linear-gradient(135deg, #10b981, #06b6d4);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+    }
+    </style>
+    {% endif %}
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+<script>
+const socket = io();
+
+// UPDATE STATUS ANDON LIGHTS
+socket.on('status_update', function(data) {
+    const greenLight = document.getElementById('light-green-' + data.division_id);
+    const yellowLight = document.getElementById('light-yellow-' + data.division_id);
+    const redLight = document.getElementById('light-red-' + data.division_id);
+    
+    // Reset all lights
+    if (greenLight) {
+        greenLight.classList.remove('bg-emerald-400', 'shadow-[0_0_12px_#10b981]', 'animate-pulse');
+        greenLight.classList.add('bg-emerald-900/40');
+    }
+    if (yellowLight) {
+        yellowLight.classList.remove('bg-yellow-400', 'shadow-[0_0_12px_#eab308]', 'animate-pulse');
+        yellowLight.classList.add('bg-yellow-900/40');
+    }
+    if (redLight) {
+        redLight.classList.remove('bg-red-500', 'shadow-[0_0_12px_#ef4444]', 'animate-[blink-red_0.8s_ease-in-out_infinite]');
+        redLight.classList.add('bg-red-900/40');
+    }
+    
+    // Activate new status
+    if (data.status === 'green' && greenLight) {
+        greenLight.classList.remove('bg-emerald-900/40');
+        greenLight.classList.add('bg-emerald-400', 'shadow-[0_0_12px_#10b981]', 'animate-pulse');
+    } else if (data.status === 'yellow' && yellowLight) {
+        yellowLight.classList.remove('bg-yellow-900/40');
+        yellowLight.classList.add('bg-yellow-400', 'shadow-[0_0_12px_#eab308]', 'animate-pulse');
+    } else if (data.status === 'red' && redLight) {
+        redLight.classList.remove('bg-red-900/40');
+        redLight.classList.add('bg-red-500', 'shadow-[0_0_12px_#ef4444]', 'animate-[blink-red_0.8s_ease-in-out_infinite]');
+    }
+    
+    // Update card border
+    const card = document.getElementById('card-' + data.division_id);
+    if (card) {
+        card.classList.remove('border-red-500/50', 'border-yellow-500/50', 'border-white/10', 
+                            'shadow-lg', 'shadow-red-500/20', 'shadow-yellow-500/20');
+        if (data.status === 'red') {
+            card.classList.add('border-red-500/50', 'shadow-lg', 'shadow-red-500/20');
+        } else if (data.status === 'yellow') {
+            card.classList.add('border-yellow-500/50', 'shadow-lg', 'shadow-yellow-500/20');
+        } else {
+            card.classList.add('border-white/10');
+        }
+    }
+    
+    // Update status label
+    const statusLabel = card?.querySelector('.text-xs.font-medium');
+    if (statusLabel) {
+        statusLabel.classList.remove('text-red-400', 'text-yellow-400', 'text-emerald-400');
+        if (data.status === 'red') statusLabel.classList.add('text-red-400');
+        else if (data.status === 'yellow') statusLabel.classList.add('text-yellow-400');
+        else statusLabel.classList.add('text-emerald-400');
+        statusLabel.textContent = data.status.toUpperCase();
+    }
+});
+
+// NOTIFICATION FOR NEW REPORT
+socket.on('new_report', function(data) {
+    const badge = document.getElementById('badge-' + data.division_id);
+    const card = document.getElementById('card-' + data.division_id);
+    
+    if (badge) {
+        badge.classList.remove('hidden');
+        badge.innerHTML = `
+            <span class="relative flex h-3 w-3">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
+            </span>
+        `;
+    }
+    
+    if (card) {
+        card.classList.add('animate-pulse');
+        setTimeout(() => card.classList.remove('animate-pulse'), 3000);
+    }
+    
+    setTimeout(() => {
+        if (badge) badge.classList.add('hidden');
+    }, 5000);
+});
+</script>
+{% endblock %}

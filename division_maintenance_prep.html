@@ -1,0 +1,1026 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Preparation Line - Maintenance Control{% endblock %}
+
+{% block content %}
+
+<div class="p-8">
+    <!-- HEADER INDUSTRIAL NEON -->
+    <div class="mb-10">
+        <div class="flex items-center justify-between flex-wrap gap-4">
+            <div class="flex items-center gap-4">
+                <div class="w-14 h-14 bg-gradient-to-br from-emerald-500 to-cyan-500 rounded-2xl flex items-center justify-center text-3xl shadow-lg shadow-emerald-500/25">
+                    🔧
+                </div>
+                <div>
+                    <h1 class="text-4xl font-bold gradient-text">Preparation Line</h1>
+                    <p class="text-white/50 text-sm mt-1">Pre-Processing Area • Maintenance Control</p>
+                </div>
+            </div>
+            <a href="/division_maintenance" class="flex items-center gap-2 px-5 py-2.5 glass rounded-xl border border-white/10 hover:border-emerald-500/50 transition-all duration-300 group">
+                <span class="text-emerald-400 group-hover:-translate-x-1 transition-transform">←</span>
+                <span class="text-sm text-white/80">Back to Control Room</span>
+            </a>
+        </div>
+        <div class="h-px bg-gradient-to-r from-emerald-500/30 via-transparent to-transparent mt-6"></div>
+    </div>
+
+    <!-- CHARTS SECTION -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-10">
+        <div class="glass rounded-2xl p-6 border border-white/10 hover:border-emerald-500/30 transition-all duration-300">
+            <div class="flex items-center gap-2 mb-6"><span class="text-xl">📊</span><h3 class="font-semibold text-white">Machine Status</h3></div>
+            <div style="max-height: 300px; position: relative;"><canvas id="statusPieChart" height="260"></canvas></div>
+        </div>
+        <div class="glass rounded-2xl p-6 border border-white/10 hover:border-emerald-500/30 transition-all duration-300">
+            <div class="flex items-center gap-2 mb-6"><span class="text-xl">📋</span><h3 class="font-semibold text-white">Machines by Type & Status</h3></div>
+            <div style="max-height: 320px; position: relative;"><canvas id="typeBarChart" height="280"></canvas></div>
+        </div>
+    </div>
+    
+    <!-- MACHINE STATUS OVERVIEW -->
+    <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
+        <div class="flex items-center gap-3"><span class="text-2xl">🏭</span><h2 class="text-2xl font-bold text-white">Machine Status</h2></div>
+        <div class="flex flex-wrap gap-3">
+            <div class="relative">
+                <input type="text" id="searchInput" placeholder="Search machine code or name..." class="pl-10 pr-4 py-2.5 bg-black/20 border border-white/10 rounded-xl w-64 text-white text-sm focus:border-emerald-500 outline-none transition-all">
+                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-white/40 text-sm">🔍</span>
+            </div>
+            <select id="sortSelect" class="px-4 py-2.5 bg-black/20 border border-white/10 rounded-xl text-white text-sm focus:border-emerald-500 outline-none transition-all">
+                <option value="code">Sort by Code (A-Z)</option>
+                <option value="status">Sort by Status (Critical First)</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- MACHINE GRID -->
+    <div id="machineGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-10"></div>
+    
+    <!-- ==================== TICKET MONITORING BOARD WITH FILTERS ==================== -->
+    <div class="mt-10">
+        <!-- HEADER WITH FILTERS -->
+        <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
+            <div class="flex items-center gap-3">
+                <span class="text-2xl">📋</span>
+                <h2 class="text-2xl font-bold text-white">Ticket Monitoring Board</h2>
+                <div class="px-3 py-1 bg-red-500/20 rounded-full text-xs text-red-400 font-mono" id="ticketCountDisplay">
+                    {{ reports|length }} ACTIVE
+                </div>
+            </div>
+            
+            <!-- SEARCH BAR -->
+            <div class="relative">
+                <input type="text" id="ticketSearchInput" 
+                       placeholder="Search by code, title, machine, reporter..." 
+                       class="pl-9 pr-4 py-2 bg-black/40 border border-white/10 rounded-xl w-80 text-white text-sm focus:border-emerald-500 outline-none transition-all">
+                <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
+            </div>
+        </div>
+        
+        <!-- FILTER BAR -->
+        <div class="flex flex-wrap gap-3 mb-5">
+            <select id="statusFilter" class="px-3 py-1.5 bg-black/40 border border-white/10 rounded-lg text-white text-xs focus:border-emerald-500 outline-none transition-all">
+                <option value="all">All Status</option>
+                <option value="open">🔴 Open</option>
+                <option value="in_progress">🟡 In Progress</option>
+                <option value="resolved">🟢 Resolved</option>
+            </select>
+            
+            <select id="dateFilter" class="px-3 py-1.5 bg-black/40 border border-white/10 rounded-lg text-white text-xs focus:border-emerald-500 outline-none transition-all">
+                <option value="all">All Time</option>
+                <option value="today">Today</option>
+                <option value="week">Last 7 Days</option>
+                <option value="month">Last 30 Days</option>
+                <option value="custom">Custom Range</option>
+            </select>
+            
+            <div id="customDateRange" class="hidden flex gap-2 items-center">
+                <input type="date" id="startDate" class="px-3 py-1.5 bg-black/40 border border-white/10 rounded-lg text-white text-xs">
+                <span class="text-white/30 text-xs">to</span>
+                <input type="date" id="endDate" class="px-3 py-1.5 bg-black/40 border border-white/10 rounded-lg text-white text-xs">
+                <button onclick="applyDateFilter()" class="px-3 py-1.5 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-400 rounded-lg text-xs">Apply</button>
+            </div>
+            
+            <!-- ARCHIVE TOGGLE -->
+            <label class="flex items-center gap-2 px-3 py-1.5 bg-black/40 border border-white/10 rounded-lg cursor-pointer">
+                <input type="checkbox" id="showArchived" class="w-3.5 h-3.5 accent-emerald-500">
+                <span class="text-xs text-white/60">📦 Show Archived (Resolved)</span>
+            </label>
+            
+            <!-- EXPORT BUTTON -->
+            <button onclick="exportTicketsToExcel()" 
+                    class="flex items-center gap-2 px-4 py-1.5 bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-600 hover:to-cyan-600 text-black font-bold rounded-lg text-xs transition-all">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                </svg>
+                Export to Excel
+            </button>
+            
+            <button onclick="resetAllFilters()" class="px-3 py-1.5 bg-white/5 hover:bg-white/10 rounded-lg text-white/60 text-xs transition-all">
+                Reset Filters
+            </button>
+        </div>
+        
+        <!-- TICKET LIST CONTAINER (FILTERED) -->
+        <div id="filteredTicketList" class="space-y-4"></div>
+        
+        <!-- EMPTY STATE -->
+        <div id="emptyState" class="glass rounded-xl p-12 text-center border border-white/10 hidden">
+            <div class="text-5xl mb-3">📭</div>
+            <p class="text-white/50">No tickets found</p>
+            <p class="text-white/30 text-sm mt-1">Try changing your filters</p>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL CLAIM -->
+<div id="claimModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50">
+    <div class="bg-surface-2 rounded-2xl p-8 w-full max-w-md mx-4 border border-yellow-500/30 shadow-2xl">
+        <div class="flex items-center gap-3 mb-6">
+            <div class="w-10 h-10 bg-yellow-500/20 rounded-xl flex items-center justify-center text-xl">📌</div>
+            <h3 class="text-2xl font-bold text-white">Claim Maintenance Ticket</h3>
+        </div>
+        <p class="text-xs text-yellow-400 mb-4" id="claimTicketCode"></p>
+        <div class="space-y-5">
+            <div><label class="block text-white/60 text-sm mb-2">Nama Lengkap Maintenance</label><input id="claim_name" type="text" class="w-full bg-black/20 border border-white/10 rounded-xl px-5 py-3 text-white focus:border-yellow-500 outline-none transition-all" placeholder="Masukkan nama Anda"></div>
+            <div><label class="block text-white/60 text-sm mb-2">NIK Maintenance</label><input id="claim_nik" type="text" maxlength="20" class="w-full bg-black/20 border border-white/10 rounded-xl px-5 py-3 text-white focus:border-yellow-500 outline-none transition-all" placeholder="NIK Anda"></div>
+            <div class="flex gap-3 pt-3"><button onclick="hideClaimModal()" class="flex-1 py-3 bg-white/10 hover:bg-white/20 rounded-xl text-white transition-all">Batal</button><button onclick="submitClaim()" class="flex-1 py-3 bg-gradient-to-r from-yellow-500 to-amber-500 hover:from-yellow-600 hover:to-amber-600 text-black font-bold rounded-xl transition-all">CLAIM TICKET</button></div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL COMPLETE -->
+<div id="completeModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50">
+    <div class="bg-surface-2 rounded-2xl p-8 w-full max-w-md mx-4 border border-emerald-500/30 shadow-2xl">
+        <div class="flex items-center gap-3 mb-6">
+            <div class="w-10 h-10 bg-emerald-500/20 rounded-xl flex items-center justify-center text-xl">✅</div>
+            <h3 class="text-2xl font-bold text-white">Complete Ticket</h3>
+        </div>
+        <div class="space-y-5">
+            <div><label class="block text-white/60 text-sm mb-2">Nama Lengkap Maintenance</label><input id="complete_name" type="text" class="w-full bg-black/20 border border-white/10 rounded-xl px-5 py-3 text-white focus:border-emerald-500 outline-none transition-all" placeholder="Masukkan nama Anda"></div>
+            <div><label class="block text-white/60 text-sm mb-2">NIK Maintenance</label><input id="complete_nik" type="text" maxlength="20" class="w-full bg-black/20 border border-white/10 rounded-xl px-5 py-3 text-white focus:border-emerald-500 outline-none transition-all" placeholder="NIK Anda"></div>
+            <div><label class="block text-white/60 text-sm mb-2">Correction Notes</label><textarea id="complete_notes" rows="4" class="w-full bg-black/20 border border-white/10 rounded-xl px-5 py-3 text-white focus:border-emerald-500 outline-none transition-all resize-none" placeholder="Tindakan yang sudah dilakukan..."></textarea></div>
+            <div class="flex gap-3 pt-3"><button onclick="hideCompleteModal()" class="flex-1 py-3 bg-white/10 hover:bg-white/20 rounded-xl text-white transition-all">Batal</button><button onclick="submitComplete()" class="flex-1 py-3 bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-600 hover:to-cyan-600 text-black font-bold rounded-xl transition-all">COMPLETE</button></div>
+        </div>
+    </div>
+</div>
+
+<!-- HIDDEN DATA -->
+<script id="machines-data" type="application/json">{{ machines_data | tojson | safe }}</script>
+<script id="tickets-data" type="application/json">{{ reports | tojson | safe }}</script>
+<script id="config-data" type="application/json">{{ {'canCreateTicket': show_create_button, 'currentRole': current_role} | tojson | safe }}</script>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// ==================== DATA ====================
+const machines = JSON.parse(document.getElementById('machines-data').textContent);
+let allTickets = JSON.parse(document.getElementById('tickets-data').textContent);
+const config = JSON.parse(document.getElementById('config-data').textContent);
+const canCreateTicket = config.canCreateTicket;
+const currentRole = config.currentRole;
+const isMaintenance = (currentRole === 'maintenance');
+
+// Buat map ticket berdasarkan machine_code
+const ticketByMachine = {};
+allTickets.forEach(ticket => {
+    if (ticket.machine_code && (ticket.status === 'open' || ticket.status === 'in_progress')) {
+        ticketByMachine[ticket.machine_code] = ticket;
+    }
+});
+
+// ==================== GLOBAL VARIABLES ====================
+let statusPieChart = null;
+let typeBarChart = null;
+let currentReportId = null;
+let filteredTickets = [];
+
+// ==================== HELPER FUNCTIONS ====================
+function calculateDuration(startDate, endDate) {
+    if (!startDate) return '-';
+    const start = new Date(startDate);
+    const end = endDate ? new Date(endDate) : new Date();
+    const diffMs = end - start;
+    const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+    const diffDays = Math.floor(diffHours / 24);
+    if (diffDays > 0) return `${diffDays}d ${diffHours % 24}h`;
+    if (diffHours > 0) return `${diffHours}h`;
+    const diffMins = Math.floor(diffMs / (1000 * 60));
+    return `${diffMins}m`;
+}
+
+// Update durations on tickets
+function updateAllDurations() {
+    allTickets.forEach(ticket => {
+        const durationEl = document.getElementById(`duration-${ticket.id}`);
+        const waitingEl = document.getElementById(`waiting-duration-${ticket.id}`);
+        if (durationEl && ticket.assigned_at) {
+            const endDate = ticket.completed_at || null;
+            durationEl.innerText = calculateDuration(ticket.assigned_at, endDate);
+        }
+        if (waitingEl && !ticket.assigned_at) {
+            waitingEl.innerText = calculateDuration(ticket.timestamp, null);
+        }
+    });
+}
+setInterval(updateAllDurations, 1000);
+setTimeout(updateAllDurations, 100);
+
+// ==================== TICKET FILTERING FUNCTIONS ====================
+function filterTickets() {
+    const searchTerm = document.getElementById('ticketSearchInput')?.value.toLowerCase() || '';
+    const statusValue = document.getElementById('statusFilter')?.value || 'all';
+    const dateFilterValue = document.getElementById('dateFilter')?.value || 'all';
+    const showArchived = document.getElementById('showArchived')?.checked || false;
+    
+    // ==================== PERBAIKAN TIMEZONE ====================
+    // Gunakan WIB (Asia/Jakarta) untuk filter tanggal
+    const now = new Date();
+    const todayWIB = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Jakarta' }));
+    todayWIB.setHours(0, 0, 0, 0);
+    
+    const weekAgoWIB = new Date(todayWIB);
+    weekAgoWIB.setDate(todayWIB.getDate() - 7);
+    
+    const monthAgoWIB = new Date(todayWIB);
+    monthAgoWIB.setDate(todayWIB.getDate() - 30);
+    
+    let startDate = null;
+    let endDate = null;
+    
+    // Format tanggal untuk perbandingan (YYYY-MM-DD)
+    const formatDateForCompare = (date) => {
+        return date.toISOString().split('T')[0];
+    };
+    
+    if (dateFilterValue === 'today') {
+        startDate = formatDateForCompare(todayWIB);
+        endDate = startDate;
+    } else if (dateFilterValue === 'week') {
+        startDate = formatDateForCompare(weekAgoWIB);
+        endDate = formatDateForCompare(todayWIB);
+    } else if (dateFilterValue === 'month') {
+        startDate = formatDateForCompare(monthAgoWIB);
+        endDate = formatDateForCompare(todayWIB);
+    } else if (dateFilterValue === 'custom') {
+        startDate = document.getElementById('startDate')?.value || null;
+        endDate = document.getElementById('endDate')?.value || null;
+    }
+    
+    filteredTickets = allTickets.filter(ticket => {
+        // Status filter
+        if (statusValue !== 'all' && ticket.status !== statusValue) return false;
+        
+        // Archived filter (hide resolved if not checked)
+        if (!showArchived && ticket.status === 'resolved') return false;
+        
+        // ==================== PERBAIKAN DATE FILTER ====================
+        // Date Filter -> problem utamanya HARUS Konversi ticket_date ke WIB untuk perbandingan
+        if (startDate && ticket.ticket_date) {
+            // ticket_date dari database sudah dalam UTC, perlu dikonversi ke WIB
+            const ticketDateUTC = new Date(ticket.timestamp);
+            const ticketDateWIB = new Date(ticketDateUTC.toLocaleString('en-US', { timeZone: 'Asia/Jakarta' }));
+            const ticketDateWIBStr = ticketDateWIB.toISOString().split('T')[0];
+            
+            if (ticketDateWIBStr < startDate) return false;
+            if (endDate && ticketDateWIBStr > endDate) return false;
+        } else if (startDate && !ticket.ticket_date) {
+            return false;
+        }
+        // Search filter
+        if (searchTerm) {
+            return (ticket.ticket_code && ticket.ticket_code.toLowerCase().includes(searchTerm)) ||
+                   (ticket.title && ticket.title.toLowerCase().includes(searchTerm)) ||
+                   (ticket.machine_code && ticket.machine_code.toLowerCase().includes(searchTerm)) ||
+                   (ticket.reporter_name && ticket.reporter_name.toLowerCase().includes(searchTerm));
+        }
+        
+        return true;
+    });
+    
+    renderFilteredTickets();
+}
+
+function applyDateFilter() {
+    filterTickets();
+}
+
+function resetAllFilters() {
+    document.getElementById('ticketSearchInput').value = '';
+    document.getElementById('statusFilter').value = 'all';
+    document.getElementById('dateFilter').value = 'all';
+    document.getElementById('showArchived').checked = false;
+    document.getElementById('customDateRange').classList.add('hidden');
+    document.getElementById('startDate').value = '';
+    document.getElementById('endDate').value = '';
+    filterTickets();
+}
+
+function updateTicketCountDisplay() {
+    const countDisplay = document.getElementById('ticketCountDisplay');
+    if (countDisplay) {
+        countDisplay.innerText = `${filteredTickets.length} ${filteredTickets.length === 1 ? 'TICKET' : 'TICKETS'}`;
+    }
+}
+
+function renderFilteredTickets() {
+    const container = document.getElementById('filteredTicketList');
+    const emptyState = document.getElementById('emptyState');
+    
+    if (!container) return;
+    
+    if (filteredTickets.length === 0) {
+        container.innerHTML = '';
+        if (emptyState) emptyState.classList.remove('hidden');
+        return;
+    }
+    
+    if (emptyState) emptyState.classList.add('hidden');
+    
+    container.innerHTML = filteredTickets.map(ticket => renderTicketCard(ticket)).join('');
+    
+    // Re-attach duration timers for displayed tickets
+    filteredTickets.forEach(ticket => {
+        const durationEl = document.getElementById(`duration-${ticket.id}`);
+        const waitingEl = document.getElementById(`waiting-duration-${ticket.id}`);
+        if (durationEl && ticket.assigned_at) {
+            durationEl.innerText = calculateDuration(ticket.assigned_at, ticket.completed_at);
+        }
+        if (waitingEl && !ticket.assigned_at && ticket.status !== 'resolved') {
+            waitingEl.innerText = calculateDuration(ticket.timestamp, null);
+        }
+    });
+}
+
+function renderTicketCard(r) {
+    const statusColor = r.status === 'resolved' ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30' :
+                        r.status === 'in_progress' ? 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30' :
+                        'bg-red-500/20 text-red-400 border-red-500/30';
+    
+    return `
+    <div class="glass rounded-xl p-6 border border-white/10 hover:border-white/20 transition-all duration-300" id="ticket-${r.id}">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+            
+            <!-- Kolom 1: Info Tiket (RAPI, TANPA DUPLIKASI NIK) -->
+            <div class="lg:col-span-1">
+                <div class="flex flex-wrap items-center gap-2 mb-3">
+                    <p class="text-emerald-400 font-mono text-sm bg-emerald-500/10 px-3 py-1 rounded-full">${escapeHtml(r.ticket_code)}</p>
+                    <span class="px-3 py-1 text-xs font-bold rounded-full ${statusColor}">
+                        ${r.status.toUpperCase()}
+                    </span>
+                </div>
+                <h4 class="text-lg font-semibold text-white mb-2">${escapeHtml(r.title)}</h4>
+                <p class="text-white/60 text-sm mb-3">${escapeHtml((r.description || '').substring(0, 120))}${(r.description || '').length > 120 ? '...' : ''}</p>
+                
+                <!-- TIMESTAMP -->
+                <div class="flex items-center gap-2 text-xs text-white/40">
+                    <span>📅 ${r.timestamp ? r.timestamp.slice(0, 16).replace('T', ' ') : '-'}</span>
+                </div>
+                
+                <!-- MACHINE INFO -->
+                <div class="mt-2">
+                    <span class="text-[10px] text-white/30">Machine: </span>
+                    <span class="text-[10px] text-emerald-400 font-mono">${r.machine_code || '-'}</span>
+                </div>
+                
+                <!-- REPORTER INFO (SATU BARIS, RAPI, TIDAK DOBEL) -->
+                <div class="mt-2 pt-2 border-t border-white/10">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <svg class="w-3 h-3 text-white/40" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                        </svg>
+                        <span class="text-[9px] text-white/30">Reported by:</span>
+                        <span class="text-[10px] text-white/70 font-medium">${escapeHtml(r.reporter_name || 'Unknown')}</span>
+                        <span class="text-[8px] text-white/40">NIK: ${r.reporter_nik || '-'}</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Kolom 2: Timeline -->
+            <div class="lg:col-span-1">
+                <div class="bg-black/30 rounded-xl p-3">
+                    <p class="text-[10px] text-white/40 uppercase tracking-wider mb-2">⏳ Timeline</p>
+                    <div class="space-y-2">
+                        <div class="flex justify-between"><span class="text-[10px] text-white/40">Created</span><span class="text-[10px] text-white/60">${r.timestamp ? r.timestamp.slice(0, 16).replace('T', ' ') : '-'}</span></div>
+                        ${r.assigned_at ? `<div class="flex justify-between"><span class="text-[10px] text-white/40">Assigned</span><span class="text-[10px] text-emerald-400">${r.assigned_at.slice(0, 16).replace('T', ' ')}</span></div>` : ''}
+                        ${r.completed_at ? `<div class="flex justify-between"><span class="text-[10px] text-white/40">Completed</span><span class="text-[10px] text-emerald-400">${r.completed_at.slice(0, 16).replace('T', ' ')}</span></div>` : ''}
+                    </div>
+                    <div class="mt-3">
+                        <div class="w-full bg-white/10 rounded-full h-1.5">
+                            <div class="h-full rounded-full transition-all duration-500 
+                                ${r.status === 'resolved' ? 'w-full bg-emerald-500' : r.status === 'in_progress' ? 'w-1/2 bg-yellow-500' : 'w-0 bg-red-500'}">
+                            </div>
+                        </div>
+                        <div class="flex justify-between text-[8px] text-white/30 mt-1"><span>Open</span><span>Progress</span><span>Resolved</span></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Kolom 3: Maintenance Info -->
+            <div class="lg:col-span-1">
+                <div class="bg-black/30 rounded-xl p-3">
+                    <p class="text-[10px] text-white/40 uppercase tracking-wider mb-2">👨‍🔧 Maintenance</p>
+                    
+                    ${r.assigned_to ? `
+                    <div class="mb-3 pb-2 border-b border-white/10">
+                        <div class="flex items-center gap-2 mb-1">
+                            <div class="w-6 h-6 rounded-full bg-yellow-500/20 flex items-center justify-center text-xs">
+                                <svg class="w-3 h-3 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                            </div>
+                            <div><p class="text-yellow-400 text-xs font-semibold">${escapeHtml(r.assigned_to)}</p><p class="text-[9px] text-white/40">NIK: ${r.assigned_nik || '-'}</p></div>
+                        </div>
+                        <div class="flex justify-between"><span class="text-[9px] text-white/30">Assigned at:</span><span class="text-[9px] text-white/40">${r.assigned_at ? r.assigned_at.slice(0, 16).replace('T', ' ') : '-'}</span></div>
+                        <div class="flex justify-between"><span class="text-[9px] text-white/30">Service Duration:</span><span class="text-[9px] text-emerald-400 font-mono" id="duration-${r.id}">--</span></div>
+                        ${!r.completed_at ? `<div class="mt-1 flex items-center gap-2"><div class="w-1.5 h-1.5 rounded-full bg-yellow-500 animate-pulse"></div><span class="text-[9px] text-yellow-400">IN PROGRESS</span></div>` : ''}
+                    </div>
+                    ` : `
+                    <div class="mb-3 pb-2 border-b border-white/10 text-center py-2">
+                        <p class="text-white/30 text-xs italic">Waiting for claim</p>
+                        <div class="text-[10px] text-white/40 mt-1"><span class="text-amber-400">⏳ Waiting:</span> <span id="waiting-duration-${r.id}" class="font-mono">--</span></div>
+                    </div>
+                    `}
+                    
+                    ${r.completed_by ? `
+                    <div class="mt-2 pt-2">
+                        <div class="flex items-center gap-2 mb-1">
+                            <div class="w-6 h-6 rounded-full bg-emerald-500/20 flex items-center justify-center text-xs">
+                                <svg class="w-3 h-3 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            </div>
+                            <div><p class="text-emerald-400 text-xs font-semibold">${escapeHtml(r.completed_by)}</p><p class="text-[9px] text-white/40">NIK: ${r.completed_nik || '-'}</p></div>
+                        </div>
+                        <div class="flex justify-between"><span class="text-[9px] text-white/30">Completed at:</span><span class="text-[9px] text-white/40">${r.completed_at ? r.completed_at.slice(0, 16).replace('T', ' ') : '-'}</span></div>
+                        <div class="mt-1 flex items-center gap-2"><div class="w-1.5 h-1.5 rounded-full bg-emerald-500"></div><span class="text-[9px] text-emerald-400">RESOLVED</span></div>
+                    </div>
+                    ` : ''}
+                    
+                    <!-- ACTION BUTTONS -->
+                    ${r.status === 'open' && currentRole === 'maintenance' ? `
+                    <div class="mt-3">
+                        <button onclick="showClaimModal(${r.id}, '${r.ticket_code}')" class="w-full py-2 bg-gradient-to-r from-yellow-500 to-amber-500 hover:from-yellow-600 hover:to-amber-600 text-black font-bold rounded-lg text-xs transition-all duration-300 flex items-center justify-center gap-2">
+                            <span>📌</span> CLAIM TICKET
+                        </button>
+                    </div>
+                    ` : ''}
+                    ${r.status === 'in_progress' && currentRole === 'maintenance' ? `
+                    <div class="mt-3">
+                        <button onclick="showCompleteModal(${r.id})" class="w-full py-2 bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-600 hover:to-cyan-600 text-black font-bold rounded-lg text-xs transition-all duration-300 flex items-center justify-center gap-2">
+                            <span>✅</span> COMPLETE TICKET
+                        </button>
+                    </div>
+                    ` : ''}
+                </div>
+            </div>
+            
+            <!-- Kolom 4: Resolution -->
+            <div class="lg:col-span-1">
+                <div class="bg-black/30 rounded-xl p-3">
+                    <p class="text-[10px] text-white/40 uppercase tracking-wider mb-2 flex items-center gap-1">
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        Correction Notes 
+                    </p>
+                    
+                    ${r.status === 'resolved' && r.resolution_notes ? `
+                        <!-- SECTION 1: COMPLETED BY (Nama & NIK pemberi note) -->
+                        <div class="mb-3 pb-2 border-b border-white/10">
+                            <div class="flex items-center gap-2 mb-1">
+                                <div class="w-6 h-6 rounded-full bg-emerald-500/20 flex items-center justify-center">
+                                    <svg class="w-3 h-3 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p class="text-emerald-400 text-xs font-semibold">${escapeHtml(r.completed_by) || '-'}</p>
+                                    <p class="text-[9px] text-white/40">NIK: ${escapeHtml(r.completed_nik) || '-'}</p>
+                                </div>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-[9px] text-white/30">Completed at:</span>
+                                <span class="text-[9px] text-white/40">${r.completed_at ? r.completed_at.slice(0, 16).replace('T', ' ') : '-'}</span>
+                            </div>
+                        </div>
+                        
+                        <!-- SECTION 2: RESOLUTION NOTES -->
+                        <div class="mb-3">
+                            <p class="text-[9px] text-white/30 mb-1 flex items-center gap-1">
+                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                </svg>
+                                Resolution Notes:
+                            </p>
+                            <div class="bg-emerald-500/5 rounded-lg p-2 border border-emerald-500/20">
+                                <p class="text-[10px] text-white/70 italic break-words leading-relaxed">
+                                    "${escapeHtml(r.resolution_notes)}"
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <!-- SECTION 3: DURATION BREAKDOWN -->
+                        <div class="mt-2 pt-2 border-t border-white/10">
+                            <p class="text-[9px] text-white/30 mb-2 flex items-center gap-1">
+                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                ⏱️ Time Breakdown
+                            </p>
+                            <div class="space-y-1.5">
+                                <!-- Response Time -->
+                                <div class="flex justify-between items-center">
+                                    <div class="flex items-center gap-1">
+                                        <div class="w-1.5 h-1.5 rounded-full bg-blue-500"></div>
+                                        <span class="text-[8px] text-white/40">Response Time</span>
+                                        <span class="text-[8px] text-white/30">(Created → Claimed)</span>
+                                    </div>
+                                    <span class="text-[9px] text-blue-400 font-mono" id="responseTime-${r.id}">--</span>
+                                </div>
+                                <!-- Maintenance Time -->
+                                <div class="flex justify-between items-center">
+                                    <div class="flex items-center gap-1">
+                                        <div class="w-1.5 h-1.5 rounded-full bg-yellow-500"></div>
+                                        <span class="text-[8px] text-white/40">Maintenance Time</span>
+                                        <span class="text-[8px] text-white/30">(Claimed → Completed)</span>
+                                    </div>
+                                    <span class="text-[9px] text-yellow-400 font-mono" id="maintenanceTime-${r.id}">--</span>
+                                </div>
+                                <!-- Total Time -->
+                                <div class="flex justify-between items-center pt-1 border-t border-white/10 mt-1">
+                                    <div class="flex items-center gap-1">
+                                        <div class="w-1.5 h-1.5 rounded-full bg-emerald-500"></div>
+                                        <span class="text-[8px] text-white/50 font-semibold">Total Time</span>
+                                    </div>
+                                    <span class="text-[10px] text-emerald-400 font-bold font-mono" id="totalTime-${r.id}">--</span>
+                                </div>
+                            </div>
+                        </div>
+                    ` : r.status === 'in_progress' ? `
+                        <!-- IN PROGRESS STATE -->
+                        <div class="flex flex-col items-center justify-center py-3">
+                            <div class="w-8 h-8 rounded-full bg-yellow-500/20 flex items-center justify-center mb-2">
+                                <svg class="w-4 h-4 text-yellow-400 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                                </svg>
+                            </div>
+                            <p class="text-[9px] text-yellow-400 font-medium">⏳ Ticket dalam pengerjaan</p>
+                            <p class="text-[8px] text-white/30 mt-1">Resolusi akan muncul setelah selesai</p>
+                        </div>
+                        
+                        <!-- SHOW CURRENT DURATION FOR IN PROGRESS -->
+                        ${r.assigned_at ? `
+                        <div class="mt-2 pt-2 border-t border-white/10">
+                            <div class="flex justify-between items-center">
+                                <span class="text-[8px] text-white/40">⏱️ Current Maintenance Duration:</span>
+                                <span class="text-[9px] text-yellow-400 font-mono" id="currentDuration-${r.id}">--</span>
+                            </div>
+                        </div>
+                        ` : ''}
+                    ` : `
+                        <!-- OPEN / WAITING STATE -->
+                        <div class="flex flex-col items-center justify-center py-3">
+                            <div class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center mb-2">
+                                <svg class="w-4 h-4 text-white/30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                </svg>
+                            </div>
+                            <p class="text-white/40 text-xs italic">Belum ada resolution notes</p>
+                            <p class="text-[8px] text-white/20 mt-1">Ticket perlu di-claim terlebih dahulu</p>
+                            
+                            <!-- SHOW WAITING DURATION -->
+                            <div class="mt-2 pt-1">
+                                <div class="flex justify-between items-center gap-2">
+                                    <span class="text-[8px] text-white/40">⏳ Waiting for response:</span>
+                                    <span class="text-[9px] text-amber-400 font-mono" id="waitingDuration-${r.id}">--</span>
+                                </div>
+                            </div>
+                        </div>
+                    `}
+                </div>
+            </div>
+        </div>
+    </div>
+    `;
+}
+
+function escapeHtml(text) {
+    if (!text) return '';
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+// ==================== MODAL FUNCTIONS ====================
+function showClaimModal(ticketId, ticketCode) {
+    currentReportId = ticketId;
+    const modal = document.getElementById('claimModal');
+    const ticketCodeSpan = document.getElementById('claimTicketCode');
+    if (ticketCodeSpan) ticketCodeSpan.innerText = `Ticket: ${ticketCode}`;
+    if (modal) modal.classList.remove('hidden');
+    document.getElementById('claim_name').value = '';
+    document.getElementById('claim_nik').value = '';
+}
+
+function hideClaimModal() {
+    document.getElementById('claimModal').classList.add('hidden');
+}
+
+function showCompleteModal(ticketId) {
+    currentReportId = ticketId;
+    document.getElementById('completeModal').classList.remove('hidden');
+    document.getElementById('complete_name').value = '';
+    document.getElementById('complete_nik').value = '';
+    document.getElementById('complete_notes').value = '';
+}
+
+function hideCompleteModal() {
+    document.getElementById('completeModal').classList.add('hidden');
+}
+
+function submitClaim() {
+    const name = document.getElementById('claim_name')?.value.trim();
+    const nik = document.getElementById('claim_nik')?.value.trim();
+    if (!name || !nik) { alert('❌ Nama dan NIK wajib diisi!'); return; }
+    const formData = new FormData();
+    formData.append('status', 'in_progress');
+    formData.append('assigned_to', name);
+    formData.append('assigned_nik', nik);
+    fetch(`/api/update_ticket/${currentReportId}`, { method: 'POST', body: formData })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) { alert('✅ Ticket berhasil di-claim!'); location.reload(); }
+        else { alert('❌ Gagal: ' + (data.message || 'Unknown error')); }
+    })
+    .catch(err => { console.error(err); alert('Error: ' + err.message); });
+}
+
+function submitComplete() {
+    const name = document.getElementById('complete_name')?.value.trim();
+    const nik = document.getElementById('complete_nik')?.value.trim();
+    const notes = document.getElementById('complete_notes')?.value.trim();
+    if (!name || !nik || !notes) { alert('❌ Nama, NIK, dan Resolution Notes wajib diisi!'); return; }
+    const formData = new FormData();
+    formData.append('status', 'resolved');
+    formData.append('completed_by', name);
+    formData.append('completed_nik', nik);
+    formData.append('resolution_notes', notes);
+    fetch(`/api/update_ticket/${currentReportId}`, { method: 'POST', body: formData })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) { alert('✅ Ticket berhasil diselesaikan!'); location.reload(); }
+        else { alert('❌ Gagal: ' + (data.message || 'Unknown error')); }
+    })
+    .catch(err => { console.error(err); alert('Error: ' + err.message); });
+}
+
+// ==================== RENDER MACHINES ====================
+function renderMachines(data) {
+    const grid = document.getElementById('machineGrid');
+    if (!grid) return;
+    grid.innerHTML = '';
+
+    data.forEach(m => {
+        let borderClass = '';
+        if (m.status === 'red') borderClass = 'border-red-500/50 shadow-lg shadow-red-500/20';
+        else if (m.status === 'yellow') borderClass = 'border-yellow-500/50 shadow-lg shadow-yellow-500/20';
+        else borderClass = 'border-white/10 hover:border-emerald-500/50';
+
+        let lightColor = '', lightGlow = '';
+        if (m.status === 'red') { lightColor = 'bg-red-500'; lightGlow = 'shadow-[0_0_12px_#ef4444] animate-pulse'; }
+        else if (m.status === 'yellow') { lightColor = 'bg-yellow-500'; lightGlow = 'shadow-[0_0_12px_#eab308] animate-pulse'; }
+        else { lightColor = 'bg-emerald-500'; lightGlow = 'shadow-[0_0_12px_#10b981]'; }
+
+        let badgeClass = '', statusText = '';
+        if (m.status === 'red') { badgeClass = 'bg-red-500/20 text-red-400 border-red-500/30'; statusText = 'CRITICAL'; }
+        else if (m.status === 'yellow') { badgeClass = 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30'; statusText = 'WARNING'; }
+        else { badgeClass = 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30'; statusText = 'NORMAL'; }
+
+        const openTicket = ticketByMachine[m.code];
+        const canClaim = isMaintenance && openTicket && openTicket.status === 'open';
+        const isInProgress = isMaintenance && openTicket && openTicket.status === 'in_progress';
+        
+        let actionButton = '';
+        if (canClaim) {
+            actionButton = `<button onclick="event.stopPropagation(); showClaimModal(${openTicket.id}, '${openTicket.ticket_code}')" 
+                            class="mt-3 w-full py-2 bg-gradient-to-r from-yellow-500 to-amber-500 hover:from-yellow-600 hover:to-amber-600 text-black font-bold rounded-lg transition-all duration-300 text-xs flex items-center justify-center gap-2">
+                            <span>📌</span> CLAIM TICKET
+                        </button>`;
+        } else if (isInProgress && openTicket && openTicket.status === 'in_progress') {
+            actionButton = `<div class="mt-3 w-full py-2 bg-yellow-500/20 text-yellow-400 font-bold rounded-lg text-xs text-center border border-yellow-500/30">
+                            ⏳ IN PROGRESS by ${openTicket.assigned_to || 'Maintenance'}
+                        </div>`;
+        } else if (m.status === 'yellow') {
+            actionButton = `<div class="mt-3 w-full py-2 bg-yellow-500/10 text-yellow-400/70 font-bold rounded-lg text-xs text-center">
+                            ⚡ ATTENTION NEEDED
+                        </div>`;
+        }
+        if (canCreateTicket && m.status === 'green') {
+            actionButton = `<button onclick="event.stopPropagation(); window.location.href='/create_andon_ticket?code=${encodeURIComponent(m.code)}&name=${encodeURIComponent(m.name)}&line=Preparation'" 
+                            class="mt-3 w-full py-2 bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-600 hover:to-cyan-600 text-black font-bold rounded-lg transition-all duration-300 text-xs flex items-center justify-center gap-2">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                            BUAT TICKET
+                        </button>`;
+        }
+        const card = document.createElement('div');
+        card.className = `relative overflow-hidden bg-gradient-to-br from-surface-2 to-surface-1 rounded-xl border transition-all duration-300 hover:scale-105 cursor-pointer ${borderClass}`;
+        
+        const gridBg = document.createElement('div');
+        gridBg.className = 'absolute inset-0 opacity-5 bg-[linear-gradient(45deg,#10b981_1px,transparent_1px),linear-gradient(-45deg,#10b981_1px,transparent_1px)] bg-[size:20px_20px]';
+        card.appendChild(gridBg);
+        
+        const content = document.createElement('div');
+        content.className = 'relative p-5';
+        content.innerHTML = `
+            <div class="flex justify-between items-start mb-3">
+                <div class="flex-1">
+                    <div class="flex items-center gap-2 mb-2 flex-wrap">
+                        <span class="font-mono text-emerald-400 text-xs bg-emerald-500/10 px-2 py-1 rounded-full">${m.code}</span>
+                        <span class="text-[10px] px-2 py-1 rounded-full border ${badgeClass}">${statusText}</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-white">${m.name}</h3>
+                </div>
+                <div class="w-10 h-10 rounded-full ${lightColor} ${lightGlow}"></div>
+            </div>
+            <div class="flex justify-between items-center mt-4 pt-3 border-t border-white/10">
+                <span class="text-[9px] text-white/30">Last check: <span class="text-emerald-400 live-timestamp">--:--:--</span></span>
+                <span class="text-[9px] font-mono ${m.status === 'red' ? 'text-red-400 animate-pulse' : m.status === 'yellow' ? 'text-yellow-400' : 'text-emerald-400'}">
+                    ${m.status === 'red' ? '⚠️ ACTION NEEDED' : m.status === 'yellow' ? '⚡ ATTENTION' : '✅ OPERATIONAL'}
+                </span>
+            </div>
+            ${actionButton}
+        `;
+        
+        card.appendChild(content);
+        
+        card.addEventListener('click', (e) => {
+            if (!e.target.closest('button')) {
+                showDetailMachine(m.code);
+            }
+        });
+        
+        grid.appendChild(card);
+    });
+    
+    updateAllTimestamps();
+}
+
+function updateAllTimestamps() {
+    const now = new Date();
+    const timeString = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    document.querySelectorAll('.live-timestamp').forEach(el => { if (el) el.innerText = timeString; });
+}
+setInterval(updateAllTimestamps, 1000);
+
+// ==================== FILTER & SEARCH MACHINES ====================
+function filterMachines() {
+    let filtered = [...machines];
+    const searchInput = document.getElementById('searchInput');
+    const sortSelect = document.getElementById('sortSelect');
+    if (searchInput) {
+        const term = searchInput.value.toLowerCase().trim();
+        if (term) filtered = filtered.filter(m => m.code.toLowerCase().includes(term) || m.name.toLowerCase().includes(term));
+    }
+    if (sortSelect && sortSelect.value === 'status') {
+        const order = {red: 0, yellow: 1, green: 2};
+        filtered.sort((a,b) => order[a.status] - order[b.status]);
+    } else { filtered.sort((a,b) => a.code.localeCompare(b.code)); }
+    renderMachines(filtered);
+    updateCharts();
+}
+
+// ==================== CHARTS ====================
+function initCharts() {
+    const statusCanvas = document.getElementById('statusPieChart');
+    const typeCanvas = document.getElementById('typeBarChart');
+    if (statusCanvas && statusPieChart) statusPieChart.destroy();
+    if (typeCanvas && typeBarChart) typeBarChart.destroy();
+    if (statusCanvas) {
+        statusPieChart = new Chart(statusCanvas, {
+            type: 'doughnut',
+            data: { labels: ['🟢 Normal', '🟡 Attention', '🔴 Critical'], datasets: [{ data: [0,0,0], backgroundColor: ['#22c55e','#fbbf24','#ef4444'], borderColor: '#0a0f1c', borderWidth: 5 }] },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: '#e0f2fe', font: { size: 12 } } } } }
+        });
+    }
+    if (typeCanvas) {
+        typeBarChart = new Chart(typeCanvas, {
+            type: 'bar',
+            data: { labels: ['Double Planner', 'Jump Saw', 'Moulding', 'Multi Rip'], datasets: [
+                { label: 'Normal', backgroundColor: '#22c55e', data: [0,0,0,0], stack: 'stack1' },
+                { label: 'Attention', backgroundColor: '#fbbf24', data: [0,0,0,0], stack: 'stack1' },
+                { label: 'Critical', backgroundColor: '#ef4444', data: [0,0,0,0], stack: 'stack1' }
+            ] },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: '#e0f2fe', font: { size: 11 } } } }, scales: { x: { stacked: true, grid: { color: '#ffffff15' }, ticks: { color: '#cbd5e1', font: { size: 11 } } }, y: { stacked: true, beginAtZero: true, grid: { color: '#ffffff15' }, ticks: { color: '#cbd5e1' } } } }
+        });
+    }
+    updateCharts();
+}
+
+function updateCharts() {
+    if (!statusPieChart && !typeBarChart) return;
+    let green=0,yellow=0,red=0;
+    let dp={g:0,y:0,r:0}, js={g:0,y:0,r:0}, md={g:0,y:0,r:0}, mr={g:0,y:0,r:0};
+    machines.forEach(m => {
+        if (m.status === 'green') green++;
+        else if (m.status === 'yellow') yellow++;
+        else if (m.status === 'red') red++;
+        const name = m.name.toLowerCase();
+        if (name.includes('double')) { if (m.status === 'green') dp.g++; else if (m.status === 'yellow') dp.y++; else dp.r++; }
+        else if (name.includes('jump')) { if (m.status === 'green') js.g++; else if (m.status === 'yellow') js.y++; else js.r++; }
+        else if (name.includes('moulding')) { if (m.status === 'green') md.g++; else if (m.status === 'yellow') md.y++; else md.r++; }
+        else if (name.includes('multi')) { if (m.status === 'green') mr.g++; else if (m.status === 'yellow') mr.y++; else mr.r++; }
+    });
+    if (statusPieChart) { statusPieChart.data.datasets[0].data = [green, yellow, red]; statusPieChart.update(); }
+    if (typeBarChart) {
+        typeBarChart.data.datasets[0].data = [dp.g, js.g, md.g, mr.g];
+        typeBarChart.data.datasets[1].data = [dp.y, js.y, md.y, mr.y];
+        typeBarChart.data.datasets[2].data = [dp.r, js.r, md.r, mr.r];
+        typeBarChart.update();
+    }
+}
+
+function goToCreateTicket(code, name, line) { window.location.href = `/create_andon_ticket?code=${encodeURIComponent(code)}&name=${encodeURIComponent(name)}&line=${encodeURIComponent(line)}`; }
+
+// ==================== FUNGSI MENGHITUNG DURASI ====================
+function calculateDuration(startDate, endDate) {
+    if (!startDate) return '-';
+    const start = new Date(startDate);
+    const end = endDate ? new Date(endDate) : new Date();
+    const diffMs = end - start;
+    const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+    const diffDays = Math.floor(diffHours / 24);
+    const diffMins = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+    
+    if (diffDays > 0) return `${diffDays}d ${diffHours % 24}h ${diffMins}m`;
+    if (diffHours > 0) return `${diffHours}h ${diffMins}m`;
+    if (diffMins > 0) return `${diffMins}m`;
+    return '< 1m';
+}
+
+// Update all duration metrics for tickets
+function updateAllDurationMetrics() {
+    allTickets.forEach(ticket => {
+        const created = ticket.timestamp;
+        const claimed = ticket.assigned_at;
+        const completed = ticket.completed_at;
+        
+        // Response Time (Created → Claimed)
+        const responseTimeEl = document.getElementById(`responseTime-${ticket.id}`);
+        if (responseTimeEl && claimed) {
+            responseTimeEl.innerText = calculateDuration(created, claimed);
+        } else if (responseTimeEl) {
+            responseTimeEl.innerText = '-';
+        }
+        
+        // Maintenance Time (Claimed → Completed)
+        const maintenanceTimeEl = document.getElementById(`maintenanceTime-${ticket.id}`);
+        if (maintenanceTimeEl && claimed && completed) {
+            maintenanceTimeEl.innerText = calculateDuration(claimed, completed);
+        } else if (maintenanceTimeEl && claimed && ticket.status === 'in_progress') {
+            maintenanceTimeEl.innerText = calculateDuration(claimed, null);
+        } else if (maintenanceTimeEl) {
+            maintenanceTimeEl.innerText = '-';
+        }
+        
+        // Total Time (Created → Completed or now)
+        const totalTimeEl = document.getElementById(`totalTime-${ticket.id}`);
+        if (totalTimeEl && completed) {
+            totalTimeEl.innerText = calculateDuration(created, completed);
+        } else if (totalTimeEl && ticket.status !== 'open') {
+            totalTimeEl.innerText = calculateDuration(created, null);
+        } else if (totalTimeEl) {
+            totalTimeEl.innerText = '-';
+        }
+        
+        // Current Duration for In Progress
+        const currentDurationEl = document.getElementById(`currentDuration-${ticket.id}`);
+        if (currentDurationEl && claimed && !completed) {
+            currentDurationEl.innerText = calculateDuration(claimed, null);
+        }
+        
+        // Waiting Duration for Open tickets
+        const waitingDurationEl = document.getElementById(`waitingDuration-${ticket.id}`);
+        if (waitingDurationEl && !claimed) {
+            waitingDurationEl.innerText = calculateDuration(created, null);
+        }
+    });
+}
+
+// Update durations every second
+setInterval(updateAllDurationMetrics, 1000);
+setTimeout(updateAllDurationMetrics, 100);
+
+// ==================== EXPORT TO EXCEL FUNCTION ====================
+async function exportTicketsToExcel() {
+    const searchTerm = document.getElementById('ticketSearchInput')?.value || '';
+    const statusFilter = document.getElementById('statusFilter')?.value || 'all';
+    const dateFilter = document.getElementById('dateFilter')?.value || 'all';
+    const showArchived = document.getElementById('showArchived')?.checked || false;
+    
+    let params = new URLSearchParams();
+    params.append('status', statusFilter);
+    params.append('search', searchTerm);
+    
+    let startDate = null;
+    let endDate = null;
+    const today = new Date();
+    
+    if (dateFilter === 'today') {
+        startDate = today.toISOString().split('T')[0];
+        endDate = startDate;
+    } else if (dateFilter === 'week') {
+        const weekAgo = new Date(today);
+        weekAgo.setDate(today.getDate() - 7);
+        startDate = weekAgo.toISOString().split('T')[0];
+        endDate = today.toISOString().split('T')[0];
+    } else if (dateFilter === 'month') {
+        const monthAgo = new Date(today);
+        monthAgo.setDate(today.getDate() - 30);
+        startDate = monthAgo.toISOString().split('T')[0];
+        endDate = today.toISOString().split('T')[0];
+    } else if (dateFilter === 'custom') {
+        startDate = document.getElementById('startDate')?.value;
+        endDate = document.getElementById('endDate')?.value;
+    }
+    
+    if (startDate) params.append('date_from', startDate);
+    if (endDate) params.append('date_to', endDate);
+    
+    if (!showArchived) {
+        params.append('status', statusFilter === 'all' ? 'open,in_progress' : statusFilter);
+    }
+    
+    showToast('📊 Generating export file...', 'info');
+    
+    try {
+        const response = await fetch(`/api/export_tickets?${params.toString()}`);
+        if (response.ok) {
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `tickets_export_${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+            showToast('✅ Export completed!', 'success');
+        } else {
+            showToast('❌ Export failed', 'error');
+        }
+    } catch (error) {
+        console.error('Export error:', error);
+        showToast('❌ Export error: ' + error.message, 'error');
+    }
+}
+
+function showToast(message, type) {
+    const toast = document.createElement('div');
+    toast.className = `fixed bottom-4 right-4 z-50 text-sm px-4 py-3 rounded-lg backdrop-blur shadow-lg 
+        ${type === 'success' ? 'bg-emerald-500/20 border border-emerald-500/50 text-emerald-400' : 
+          type === 'error' ? 'bg-red-500/20 border border-red-500/50 text-red-400' :
+          'bg-amber-500/20 border border-amber-500/50 text-amber-400'}`;
+    toast.innerHTML = message;
+    document.body.appendChild(toast);
+    setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+    }, 3000);
+}
+
+// ==================== EVENT LISTENERS & INITIALIZATION ====================
+document.addEventListener('DOMContentLoaded', () => {
+    renderMachines(machines);
+    initCharts();
+    updateAllDurations();
+    
+    // Machine filters
+    document.getElementById('searchInput')?.addEventListener('input', filterMachines);
+    document.getElementById('sortSelect')?.addEventListener('change', filterMachines);
+    
+    // Ticket filters
+    document.getElementById('ticketSearchInput')?.addEventListener('input', filterTickets);
+    document.getElementById('statusFilter')?.addEventListener('change', filterTickets);
+    document.getElementById('dateFilter')?.addEventListener('change', function() {
+        const customRange = document.getElementById('customDateRange');
+        if (this.value === 'custom') {
+            customRange.classList.remove('hidden');
+        } else {
+            customRange.classList.add('hidden');
+            filterTickets();
+        }
+    });
+    document.getElementById('showArchived')?.addEventListener('change', filterTickets);
+    
+    // Initial filter
+    filterTickets();
+});
+</script>
+
+<style>
+.glass { background: rgba(13, 19, 33, 0.6); backdrop-filter: blur(10px); }
+.gradient-text { background: linear-gradient(135deg, #10b981, #06b6d4); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+</style>
+
+{% endblock %}
